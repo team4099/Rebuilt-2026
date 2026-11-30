@@ -25,22 +25,19 @@ import org.team4099.lib.units.base.Time
 import org.team4099.lib.units.base.inSeconds
 import org.team4099.lib.units.base.seconds
 import org.team4099.lib.units.inRadiansPerSecond
-import org.wpilib.backend.NetworkTablesTunableBackend
 import org.wpilib.command2.Command
 import org.wpilib.command2.Commands
 import org.wpilib.command2.InstantCommand
 import org.wpilib.command2.WaitCommand
 import org.wpilib.math.kinematics.ChassisVelocities as WPILIBSpeeds
+import org.wpilib.networktables.DoubleEntry
 import org.wpilib.networktables.NetworkTableInstance
-import org.wpilib.tunable.TunableDouble
-import org.wpilib.tunable.TunableRegistry
-import org.wpilib.tunable.Tunables
 import org.wpilib.util.Alert
 
 class AutonomousSelector(val drivetrain: Drive) {
   private var autonomousModeChooser: LoggedNetworkChooser<AutonomousMode> =
       LoggedNetworkChooser("/SmartDashboard/AutonomousMode")
-  private val waitBeforeCommandSlider: TunableDouble
+  private val waitBeforeCommandSlider: DoubleEntry
   private var fieldSideChooser: LoggedNetworkChooser<Boolean> =
       LoggedNetworkChooser("/SmartDashboard/FieldSide")
 
@@ -72,10 +69,11 @@ class AutonomousSelector(val drivetrain: Drive) {
     autonomousModeChooser.add("Intake Eject Full Swipe Shoot", AutonomousMode.EJECT_SWIPE)
     autonomousModeChooser.add("Do nothing", AutonomousMode.DO_NOTHING)
 
-    TunableRegistry.registerBackend(
-        "/Pre-match",
-        NetworkTablesTunableBackend(NetworkTableInstance.getDefault(), "/Shuffleboard"))
-    waitBeforeCommandSlider = Tunables.addDouble("/Pre-match/Wait Time", 0.0)
+    waitBeforeCommandSlider =
+        NetworkTableInstance.getDefault()
+            .getDoubleTopic("/Shuffleboard/Pre-match/Wait Time")
+            .getEntry(0.0)
+    waitBeforeCommandSlider.setDefault(0.0)
 
     val builder =
         FollowPath.Builder(

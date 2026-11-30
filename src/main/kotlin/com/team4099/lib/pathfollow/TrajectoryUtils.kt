@@ -9,7 +9,7 @@ import org.team4099.lib.units.derived.angle
 import org.team4099.lib.units.inMetersPerSecond
 import org.team4099.lib.units.inMetersPerSecondPerSecond
 import org.team4099.lib.units.perSecond
-import org.wpilib.math.trajectory.DrivetrainSplineTrajectoryParameterizer as TrajectoryParameterizer
+import org.wpilib.math.trajectory.DrivetrainSplineTrajectoryParameterizer
 
 fun trajectoryFromPath(
     startVelocity: LinearVelocity,
@@ -20,7 +20,7 @@ fun trajectoryFromPath(
   if (!path.built) path.build()
 
   val wpilibStates =
-      TrajectoryParameterizer.parameterize(
+      DrivetrainSplineTrajectoryParameterizer.parameterize(
               path.splinePoints,
               trajectoryConfig.constraints,
               startVelocity.inMetersPerSecond,

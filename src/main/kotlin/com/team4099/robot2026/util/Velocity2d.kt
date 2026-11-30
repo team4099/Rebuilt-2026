@@ -9,6 +9,7 @@ import org.team4099.lib.units.derived.cos
 import org.team4099.lib.units.derived.sin
 import org.team4099.lib.units.inMetersPerSecond
 import org.team4099.lib.units.perSecond
+import org.wpilib.math.geometry.Rotation2d
 import org.wpilib.math.geometry.Translation2d
 
 data class Velocity2d(val x: LinearVelocity, val y: LinearVelocity) {
@@ -19,7 +20,7 @@ data class Velocity2d(val x: LinearVelocity, val y: LinearVelocity) {
 
   val magnitude = hypot(x.inMetersPerSecond, y.inMetersPerSecond).meters.perSecond
 
-  val heading: Angle = velocity2dWPIlib.angle.orElse(org.wpilib.math.geometry.Rotation2d.ZERO).angle
+  val heading: Angle = velocity2dWPIlib.angle.orElse(Rotation2d.ZERO).angle
 
   companion object {
     fun fromVelocityVectorToVelocity2d(speed: LinearVelocity, heading: Angle): Velocity2d {

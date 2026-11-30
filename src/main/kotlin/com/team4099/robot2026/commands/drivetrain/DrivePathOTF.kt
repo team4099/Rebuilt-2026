@@ -15,7 +15,6 @@ import java.util.function.DoubleSupplier
 import java.util.function.Supplier
 import kotlin.math.abs
 import org.littletonrobotics.junction.Logger
-import org.littletonrobotics.junction.Logger.*
 import org.team4099.lib.geometry.Pose2d
 import org.team4099.lib.kinematics.ChassisVelocities
 import org.team4099.lib.pplib.PathPlannerHolonomicDriveController
@@ -163,7 +162,7 @@ class DrivePathOTF(
         PathPlannerPath(
             waypoints, pathConstraints.pplibConstraints, null, goalEndState.pplibGoalEndState)
 
-    recordOutput("DrivePathOTF/pathTrajectory", *path.pathPoses.toTypedArray())
+    Logger.recordOutput("DrivePathOTF/pathTrajectory", *path.pathPoses.toTypedArray())
 
     command =
         FollowPathCommand(
