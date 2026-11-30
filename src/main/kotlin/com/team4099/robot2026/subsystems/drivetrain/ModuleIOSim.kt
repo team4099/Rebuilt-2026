@@ -67,7 +67,11 @@ class ModuleIOSim(
 
   private var driveClosedLoop = false
   private var turnClosedLoop = false
-  private val driveController = PIDController(DRIVE_KP, DRIVE_KI, DRIVE_KD)
+  private val driveController =
+      PIDController(
+          DRIVE_KP * constants.WheelRadius,
+          DRIVE_KI * constants.WheelRadius,
+          DRIVE_KD * constants.WheelRadius)
   private val turnController = PIDController(TURN_KP, TURN_KI, TURN_KD)
   private var driveFFVolts = 0.0
   private var driveAppliedVolts = 0.0
@@ -82,6 +86,8 @@ class ModuleIOSim(
     // Run closed-loop control
     if (driveClosedLoop) {
       driveAppliedVolts = driveFFVolts + driveController.calculate(driveSim.angularVelocity)
+      println(driveFFVolts)
+      println(driveController.calculate(driveSim.angularVelocity))
     } else {
       driveController.reset()
     }

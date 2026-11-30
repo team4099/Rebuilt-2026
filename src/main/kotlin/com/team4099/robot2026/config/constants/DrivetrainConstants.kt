@@ -246,17 +246,17 @@ object DrivetrainConstants {
             else -> 0.0.volts / 1.0.meters.perSecond.perSecond
           }
 
-    val SIM_DRIVE_KP = DRIVE_KP
+    val SIM_DRIVE_KP = 10.volts / 1.meters.perSecond
     val SIM_DRIVE_KI = DRIVE_KI
-    val SIM_DRIVE_KD = DRIVE_KD
-    val SIM_DRIVE_KS = DRIVE_KS
-    val SIM_DRIVE_KV = DRIVE_KV
-    val SIM_DRIVE_KA = DRIVE_KA
+    val SIM_DRIVE_KD = 0.volts / 1.meters.perSecond.perSecond
+    val SIM_DRIVE_KS = 0.volts
+    val SIM_DRIVE_KV = 0.volts / 1.meters.perSecond
+    val SIM_DRIVE_KA = 0.volts / 1.meters.perSecond.perSecond
 
     val SIM_STEERING_KP = 8.0.volts / 1.radians
     val SIM_STEERING_KI = STEERING_KI
     val SIM_STEERING_KD = STEERING_KD
-    val SIM_STEERING_KV = STEERING_KV
+    val SIM_STEERING_KV = 0.volts / 0.radians.perSecond
   }
 
   object OTF_PATHS {
