@@ -1,6 +1,7 @@
 package com.team4099.robot2026.subsystems.superstructure.intake.rollers
 
 import com.ctre.phoenix6.BaseStatusSignal
+import com.ctre.phoenix6.CANBus
 import com.ctre.phoenix6.StatusSignal
 import com.ctre.phoenix6.configs.TalonFXConfiguration
 import com.ctre.phoenix6.controls.Follower
@@ -21,18 +22,16 @@ import org.team4099.lib.units.derived.inVolts
 import org.team4099.lib.units.derived.rotations
 import org.team4099.lib.units.derived.volts
 import org.team4099.lib.units.perSecond
-import org.wpilib.units.measure.AngularAcceleration as WPILibAngularAcceleration
-import org.wpilib.units.measure.AngularVelocity as WPILibAngularVelocity
+import org.wpilib.units.measure.AngularAcceleration
+import org.wpilib.units.measure.AngularVelocity
 import org.wpilib.units.measure.Current as WPILibCurrent
-import org.wpilib.units.measure.Temperature as WPILibTemperature
-import org.wpilib.units.measure.Voltage as WPILibVoltage
+import org.wpilib.units.measure.Temperature
+import org.wpilib.units.measure.Voltage
 
 object IntakeRollersIOTalon : IntakeRollersIO {
 
-  private val leaderTalon: TalonFX =
-      TalonFX(Constants.Intake.LEADER_ROLLERS_MOTOR_ID, com.ctre.phoenix6.CANBus())
-  private val followerTalon: TalonFX =
-      TalonFX(Constants.Intake.FOLLOWER_ROLLERS_MOTOR_ID, com.ctre.phoenix6.CANBus())
+  private val leaderTalon: TalonFX = TalonFX(Constants.Intake.LEADER_ROLLERS_MOTOR_ID, CANBus())
+  private val followerTalon: TalonFX = TalonFX(Constants.Intake.FOLLOWER_ROLLERS_MOTOR_ID, CANBus())
 
   private val rollerConfig: TalonFXConfiguration = TalonFXConfiguration()
 
@@ -47,17 +46,17 @@ object IntakeRollersIOTalon : IntakeRollersIO {
 
   var leaderStatorCurrentSignal: StatusSignal<WPILibCurrent>
   var leaderSupplyCurrentSignal: StatusSignal<WPILibCurrent>
-  var leaderTempSignal: StatusSignal<WPILibTemperature>
-  var leaderVoltageSignal: StatusSignal<WPILibVoltage>
-  var leaderAccelSignal: StatusSignal<WPILibAngularAcceleration>
-  var leaderVelocitySignal: StatusSignal<WPILibAngularVelocity>
+  var leaderTempSignal: StatusSignal<Temperature>
+  var leaderVoltageSignal: StatusSignal<Voltage>
+  var leaderAccelSignal: StatusSignal<AngularAcceleration>
+  var leaderVelocitySignal: StatusSignal<AngularVelocity>
 
   var followerStatorCurrentSignal: StatusSignal<WPILibCurrent>
   var followerSupplyCurrentSignal: StatusSignal<WPILibCurrent>
-  var followerTempSignal: StatusSignal<WPILibTemperature>
-  var followerVoltageSignal: StatusSignal<WPILibVoltage>
-  var followerAccelSignal: StatusSignal<WPILibAngularAcceleration>
-  var followerVelocitySignal: StatusSignal<WPILibAngularVelocity>
+  var followerTempSignal: StatusSignal<Temperature>
+  var followerVoltageSignal: StatusSignal<Voltage>
+  var followerAccelSignal: StatusSignal<AngularAcceleration>
+  var followerVelocitySignal: StatusSignal<AngularVelocity>
 
   init {
     leaderTalon.clearStickyFaults()

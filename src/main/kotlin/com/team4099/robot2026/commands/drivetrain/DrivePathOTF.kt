@@ -48,7 +48,7 @@ import org.wpilib.command2.SequentialCommandGroup
 import org.wpilib.framework.RobotBase
 import org.wpilib.math.geometry.Pose2d as WPIPose2d
 import org.wpilib.math.geometry.Rotation2d
-import org.wpilib.math.kinematics.ChassisVelocities as WPIChassisSpeeds
+import org.wpilib.math.kinematics.ChassisVelocities as WPIChassisVelocities
 
 /**
  * @property drivetrain
@@ -144,7 +144,7 @@ class DrivePathOTF(
   }
 
   override fun initialize() {
-    ppHolonomicDriveController.reset(drivetrain.pose, drivetrain.chassisSpeeds)
+    ppHolonomicDriveController.reset(drivetrain.pose, drivetrain.chassisVelocities)
 
     Logger.recordOutput(
         "DrivePathOTF/waypointsAsPoses",
@@ -168,9 +168,9 @@ class DrivePathOTF(
         FollowPathCommand(
             path,
             { AllianceFlipUtil.apply(Pose2d(poseReferenceSupplier.get())).pose2d },
-            { drivetrain.chassisSpeeds.chassisVelocitiesWPILIB },
-            { speeds: WPIChassisSpeeds, ff: DriveFeedforwards ->
-              drivetrain.runSpeeds(ChassisVelocities(speeds), flipIfRed = false)
+            { drivetrain.chassisVelocities.chassisVelocitiesWPILIB },
+            { velocities: WPIChassisVelocities, ff: DriveFeedforwards ->
+              drivetrain.runVelocities(ChassisVelocities(velocities), flipIfRed = false)
             },
             ppHolonomicDriveController.pplibController,
             Drive.PP_CONFIG,

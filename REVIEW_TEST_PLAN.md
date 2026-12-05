@@ -8,3 +8,10 @@
 - Check alerts have distinct IDs and activate and clear for the corresponding faults.
 - Confirm characterization produces usable data with the current SysId workflow before running it on hardware.
 - Check driver station and dashboard values, log recording, and replay with the 2027 libraries.
+
+## Verified during review cleanup
+
+- A separate NetworkTables client updated `/Pre-match/Wait Time`, selected the autonomous mode, and changed the field side. The robot honored a 0.2-second autonomous delay and returned the immediate command when the delay was zero.
+- Simulation published the field at `/Telemetry/Field/Robot`, alerts under `/AdvantageKit/RealOutputs/Alerts`, and the selected alliance under `/AdvantageKit/RealOutputs/Pre-match/Alliance Selected`; the Elastic layout now uses those paths.
+- The shared clock matches AdvantageKit's nanosecond timestamp converted to seconds. Odometry uses the same monotonic time base with CAN latency subtracted.
+- The temporary integration test passed and was deleted afterward. No test source files are retained. The remaining hardware and field checks above still apply.

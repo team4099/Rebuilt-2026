@@ -37,7 +37,7 @@ class TeleopDriveCommand(
       CustomLogger.recordOutput("ActiveCommands/speedYinMPS", speed.second.inMetersPerSecond)
       CustomLogger.recordOutput("ActiveCommands/rotationInDPS", rotation.inDegreesPerSecond)
 
-      drivetrain.runSpeeds(
+      drivetrain.runVelocities(
           ChassisVelocities.fromFieldRelativeSpeeds(
               speed.first, speed.second, rotation, drivetrain.pose.rotation))
 

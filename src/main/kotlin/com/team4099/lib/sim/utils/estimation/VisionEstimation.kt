@@ -8,8 +8,8 @@ import org.photonvision.targeting.PhotonTrackedTarget
 import org.wpilib.math.geometry.Rotation2d
 import org.photonvision.targeting.TargetCorner
 import com.team4099.lib.sim.vision.RotTrlTransform3d
-import org.wpilib.fields.FieldTag as AprilTag
-import org.wpilib.fields.Field as AprilTagFieldLayout
+import org.wpilib.fields.FieldTag
+import org.wpilib.fields.Field
 import org.wpilib.math.geometry.Pose3d
 import org.wpilib.math.geometry.Rotation3d
 import org.wpilib.math.geometry.Transform3d
@@ -38,9 +38,9 @@ object VisionEstimation {
   fun estimateTagsTrig(
     robotToCamera: Transform3d?,
     detectedTags: List<PhotonTrackedTarget>?,
-    knownTags: AprilTagFieldLayout?
-  ): List<AprilTag> {
-    return if (detectedTags == null || knownTags == null || robotToCamera == null) listOf<AprilTag>() else detectedTags.stream()
+    knownTags: Field?
+  ): List<FieldTag> {
+    return if (detectedTags == null || knownTags == null || robotToCamera == null) listOf<FieldTag>() else detectedTags.stream()
       .map { t: PhotonTrackedTarget ->
         val knownTagPose = knownTags.getTagPose(t.fiducialId)
         if (knownTagPose.isEmpty) return@map null
@@ -49,13 +49,13 @@ object VisionEstimation {
           knownTagPose.get().z,
           Rotation2d.fromDegrees(t.yaw), Rotation2d.fromDegrees(-t.pitch)
         )
-        AprilTag(
+        FieldTag(
           t.fiducialId,
           Pose3d(camToTagTrl, Rotation3d()).relativeTo(
             Pose3d().plus(robotToCamera.inverse())
           )
         )
-      }.filter { t: AprilTag? -> t != null }.toList().map { it!! }
+      }.filter { t: FieldTag? -> t != null }.toList().map { it!! }
   }
 
   /**
@@ -71,7 +71,7 @@ object VisionEstimation {
    * @return The transformation that maps the field origin to the camera pose
    */
   fun estimateCamPosePNP(
-    prop: CameraProperties?, corners: List<TargetCorner?>?, knownTags: List<AprilTag>?
+    prop: CameraProperties?, corners: List<TargetCorner?>?, knownTags: List<FieldTag>?
   ): PNPResults {
     if (knownTags == null || corners == null || corners.size != knownTags.size * 4 || knownTags.size == 0) {
       return PNPResults()
@@ -125,7 +125,7 @@ object VisionEstimation {
    * @see .estimateRigidTransform
    */
 //    fun estimateTransformLS(
-//        measuredTags: List<AprilTag>?, knownTags: List<AprilTag>?, useCorners: Boolean
+//        measuredTags: List<FieldTag>?, knownTags: List<FieldTag>?, useCorners: Boolean
 //    ): SVDResults {
 //        if (measuredTags == null || knownTags == null || measuredTags.size < 1 || measuredTags.size != knownTags.size) {
 //            return SVDResults()

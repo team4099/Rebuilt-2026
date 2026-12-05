@@ -90,7 +90,7 @@ object RobotContainer {
                         it.value.second,
                         drivetrain::addVisionMeasurement,
                         { drivetrain.rotation },
-                        { drivetrain.chassisSpeeds })
+                        { drivetrain.chassisVelocities })
                   }
                   .toTypedArray(),
               poseSupplier = { drivetrain.pose })
@@ -139,7 +139,7 @@ object RobotContainer {
                         it.value.second,
                         drivetrain::addVisionMeasurement,
                         { drivetrain.rotation },
-                        { drivetrain.chassisSpeeds })
+                        { drivetrain.chassisVelocities })
                   }
                   .toTypedArray(),
               poseSupplier = { drivetrain.pose })

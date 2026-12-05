@@ -29,9 +29,9 @@ import org.team4099.lib.units.derived.inVoltsPerInchSeconds
 import org.team4099.lib.units.derived.volts
 import org.wpilib.units.measure.Angle
 import org.wpilib.units.measure.AngularVelocity
-import org.wpilib.units.measure.Current as WPILibCurrent
-import org.wpilib.units.measure.Temperature as WPILibTemperature
-import org.wpilib.units.measure.Voltage as WPILibVoltage
+import org.wpilib.units.measure.Current
+import org.wpilib.units.measure.Temperature
+import org.wpilib.units.measure.Voltage
 
 object ClimbIOTalon : ClimbIO {
   private val talon: TalonFX = TalonFX(Constants.Climb.CLIMB_MOTOR_ID, CANBus())
@@ -50,13 +50,13 @@ object ClimbIOTalon : ClimbIO {
           ClimbConstants.DRUM_DIAMETER,
           ClimbConstants.VOLTAGE_COMPENSATION)
 
-  private var statorCurrentSignal: StatusSignal<WPILibCurrent>
-  private var supplyCurrentSignal: StatusSignal<WPILibCurrent>
-  private var tempSignal: StatusSignal<WPILibTemperature>
+  private var statorCurrentSignal: StatusSignal<Current>
+  private var supplyCurrentSignal: StatusSignal<Current>
+  private var tempSignal: StatusSignal<Temperature>
   private var positionSignal: StatusSignal<Angle>
   private var velocitySignal: StatusSignal<AngularVelocity>
 
-  private var motorVoltage: StatusSignal<WPILibVoltage>
+  private var motorVoltage: StatusSignal<Voltage>
 
   init {
     talon.clearStickyFaults()

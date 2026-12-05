@@ -18,7 +18,7 @@ import org.wpilib.command2.sysid.SysIdRoutine
 import org.wpilib.command2.sysid.SysIdRoutine.Mechanism
 import org.wpilib.sysid.SysIdRoutineLog
 import org.wpilib.units.Units.Volts
-import org.wpilib.units.measure.Voltage as WPILibVoltage
+import org.wpilib.units.measure.Voltage
 
 class Feeder(private val io: FeederIO) : ControlledByStateMachine() {
   val inputs = FeederIO.FeederIOInputs()
@@ -59,7 +59,7 @@ class Feeder(private val io: FeederIO) : ControlledByStateMachine() {
                 }
               }),
           Mechanism(
-              { volts: WPILibVoltage ->
+              { volts: Voltage ->
                 currentRequest = Request.FeederRequest.OpenLoop(volts.`in`(Volts).volts)
               },
               null,

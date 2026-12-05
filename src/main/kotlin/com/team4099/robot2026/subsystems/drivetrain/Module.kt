@@ -79,11 +79,11 @@ class Module(
     turnEncoderDisconnectedAlert.set(!inputs.turnEncoderConnected)
   }
 
-  /** Runs the module with the specified setpoint state and returns the optimized setpoint. */
-  fun runSetpoint(state: SwerveModuleVelocity): SwerveModuleVelocity {
+  /** Runs the module with the specified velocity setpoint and returns the optimized setpoint. */
+  fun runSetpoint(velocity: SwerveModuleVelocity): SwerveModuleVelocity {
     // Optimize velocity setpoint
     val optimized =
-        state.optimize(angle.inRotation2ds).cosineScale(inputs.turnPosition.inRotation2ds)
+        velocity.optimize(angle.inRotation2ds).cosineScale(inputs.turnPosition.inRotation2ds)
 
     // Apply setpoints
     io.setDriveVelocity(optimized.velocity / constants.WheelRadius)
@@ -92,8 +92,8 @@ class Module(
   }
 
   fun pointWheelsAt(angle: Angle) {
-    val state = SwerveModuleVelocity(0.0, angle.inRotation2ds)
-    io.setTurnPosition(state.optimize(this.angle.inRotation2ds).angle)
+    val velocity = SwerveModuleVelocity(0.0, angle.inRotation2ds)
+    io.setTurnPosition(velocity.optimize(this.angle.inRotation2ds).angle)
   }
 
   /** Runs the module with the specified output while controlling to zero degrees. */
@@ -124,8 +124,8 @@ class Module(
     /** Returns the module modulePosition (turn angle and drive modulePosition). */
     get() = SwerveModulePosition(position.inMeters, angle.inRotation2ds)
 
-  val state: SwerveModuleVelocity
-    /** Returns the module state (turn angle and drive velocity). */
+  val moduleVelocity: SwerveModuleVelocity
+    /** Returns the module velocity (turn angle and drive velocity). */
     get() = SwerveModuleVelocity(velocity.inMetersPerSecond, angle.inRotation2ds)
 
   val odometryTimestamps: DoubleArray

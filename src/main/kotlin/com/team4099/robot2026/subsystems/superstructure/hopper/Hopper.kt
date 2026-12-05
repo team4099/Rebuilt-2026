@@ -20,7 +20,7 @@ import org.wpilib.command2.sysid.SysIdRoutine.Mechanism
 import org.wpilib.framework.RobotBase
 import org.wpilib.sysid.SysIdRoutineLog
 import org.wpilib.units.Units.Volts
-import org.wpilib.units.measure.Voltage as WPILibVoltage
+import org.wpilib.units.measure.Voltage
 
 class Hopper(private val io: HopperIO) : ControlledByStateMachine() {
   var hopperVoltageTarget = 0.0.volts
@@ -55,7 +55,7 @@ class Hopper(private val io: HopperIO) : ControlledByStateMachine() {
                 }
               },
           Mechanism(
-              { volts: WPILibVoltage ->
+              { volts: Voltage ->
                 currentRequest = HopperRequest.OpenLoop(volts.`in`(Volts).volts)
               },
               null,

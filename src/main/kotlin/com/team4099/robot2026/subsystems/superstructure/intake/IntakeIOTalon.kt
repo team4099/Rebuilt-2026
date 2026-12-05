@@ -1,6 +1,7 @@
 package com.team4099.robot2026.subsystems.superstructure.intake
 
 import com.ctre.phoenix6.BaseStatusSignal
+import com.ctre.phoenix6.CANBus
 import com.ctre.phoenix6.StatusSignal
 import com.ctre.phoenix6.configs.TalonFXConfiguration
 import com.ctre.phoenix6.controls.MotionMagicVoltage
@@ -49,8 +50,7 @@ import org.wpilib.units.measure.Temperature
 import org.wpilib.units.measure.Voltage
 
 object IntakeIOTalon : IntakeIO {
-  private val intakeTalon: TalonFX =
-      TalonFX(Constants.Intake.INTAKE_PIVOT_MOTOR_ID, com.ctre.phoenix6.CANBus())
+  private val intakeTalon: TalonFX = TalonFX(Constants.Intake.INTAKE_PIVOT_MOTOR_ID, CANBus())
   private val intakeConfiguration: TalonFXConfiguration = TalonFXConfiguration()
   private val voltageControl = VoltageOut(-1337.volts.inVolts).withEnableFOC(true)
   private val motionMagicVoltage = MotionMagicVoltage(-1337.degrees.inDegrees)

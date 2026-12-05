@@ -69,7 +69,7 @@ class AimTagCommand(val drivetrain: Drive, val vision: Vision) : Command() {
 
     CustomLogger.recordOutput("AimTagCommand/omegaDPS", omega.inDegreesPerSecond)
 
-    drivetrain.runSpeeds(ChassisVelocities(0.meters.perSecond, 0.meters.perSecond, omega))
+    drivetrain.runVelocities(ChassisVelocities(0.meters.perSecond, 0.meters.perSecond, omega))
   }
 
   override fun isFinished(): Boolean {
@@ -77,6 +77,6 @@ class AimTagCommand(val drivetrain: Drive, val vision: Vision) : Command() {
   }
 
   override fun end(interrupted: Boolean) {
-    drivetrain.runSpeeds(ChassisVelocities())
+    drivetrain.runVelocities(ChassisVelocities())
   }
 }

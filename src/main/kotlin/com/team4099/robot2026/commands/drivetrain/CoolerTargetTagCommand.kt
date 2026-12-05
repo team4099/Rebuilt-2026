@@ -174,9 +174,9 @@ class CoolerTargetTagCommand(
     if (hasThetaAligned || thetaPID.error.absoluteValue < 4.49.degrees) {
       hasThetaAligned = true
 
-      drivetrain.runSpeeds(ChassisVelocities(xvel, yvel, thetavel), flipIfRed = false)
+      drivetrain.runVelocities(ChassisVelocities(xvel, yvel, thetavel), flipIfRed = false)
     } else {
-      drivetrain.runSpeeds(
+      drivetrain.runVelocities(
           ChassisVelocities(0.meters.perSecond, 0.meters.perSecond, thetavel), flipIfRed = false)
     }
   }
@@ -191,7 +191,7 @@ class CoolerTargetTagCommand(
 
     CustomLogger.recordOutput("CoolerTargetTagCommand/interrupted", interrupted)
 
-    drivetrain.runSpeeds(ChassisVelocities())
+    drivetrain.runVelocities(ChassisVelocities())
     CustomLogger.recordOutput("ActiveCommands/TargetTagCommand", false)
   }
 

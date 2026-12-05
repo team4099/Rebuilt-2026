@@ -95,7 +95,7 @@ object DriveCharacterizationCommands {
                           val speed = limiter.calculate(WHEEL_RADIUS_MAX_VELOCITY)
                           CustomLogger.recordOutput(
                               "DriveCharacterizationCommands/wheelRadiusOmegaRadPS", speed)
-                          drive.runSpeeds(
+                          drive.runVelocities(
                               ChassisVelocities(
                                   0.0.meters.perSecond,
                                   0.0.meters.perSecond,

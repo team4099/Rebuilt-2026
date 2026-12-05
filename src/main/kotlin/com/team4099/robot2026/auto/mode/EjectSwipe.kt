@@ -1,6 +1,6 @@
 package com.team4099.robot2026.auto.mode
 
-import bline.commands.BLineCommandsV2 as BLineCommands
+import bline.commands.BLineCommandsV2
 import bline.commands.FollowPathV2
 import bline.path.Path
 import com.team4099.robot2026.commands.AgitateIntakeCommand
@@ -17,9 +17,9 @@ class EjectSwipe(
     pathBuilder: (Path) -> FollowPathV2
 ) :
     WrapperCommand(
-        BLineCommands.sequence(
+        BLineCommandsV2.sequence(
             pathBuilder(pathOne).withPoseReset(),
-            BLineCommands.sequence(
+            BLineCommandsV2.sequence(
                 pathBuilder(pathTwo),
                 AgitateIntakeCommand(superstructure, intake)
                     .withTimeout(18.0 - (8.94) - (7.30) - (1.0)),

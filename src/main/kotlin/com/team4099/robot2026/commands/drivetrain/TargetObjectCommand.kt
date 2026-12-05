@@ -29,6 +29,7 @@ import org.team4099.lib.units.perSecond
 import org.wpilib.command2.Command
 import org.wpilib.driverstation.RobotState
 import org.wpilib.framework.RobotBase
+import org.wpilib.math.geometry.Rotation2d
 
 class TargetObjectCommand(
     private val drivetrain: Drive,
@@ -99,10 +100,8 @@ class TargetObjectCommand(
     CustomLogger.recordOutput("TargetObjectCommand/odomTObjecty", robotTObject.y.inMeters)
 
     val setpointRotation: Value<Radian> =
-        robotTObject.translation2d.angle
-            .orElse(org.wpilib.math.geometry.Rotation2d.ZERO)
-            .radians
-            .radians + drivetrain.pose.rotation
+        robotTObject.translation2d.angle.orElse(Rotation2d.ZERO).radians.radians +
+            drivetrain.pose.rotation
 
     CustomLogger.recordOutput("TargetObjectCommand/setPointRotation", setpointRotation.inDegrees)
     CustomLogger.recordOutput("TargetObjectCommand/driverot", drivetrain.rotation.inDegrees)
@@ -118,18 +117,18 @@ class TargetObjectCommand(
     if (hasThetaAligned || thetaPID.error.absoluteValue < 8.36.degrees) {
       hasThetaAligned = true
 
-      drivetrain.runSpeeds(
+      drivetrain.runVelocities(
           ChassisVelocities(
               DrivetrainConstants.OBJECT_APPROACH_SPEED, 0.meters.perSecond, thetavel),
           flipIfRed = false)
     } else {
-      drivetrain.runSpeeds(
+      drivetrain.runVelocities(
           ChassisVelocities(0.meters.perSecond, 0.meters.perSecond, thetavel), flipIfRed = false)
     }
   }
 
   override fun end(interrupted: Boolean) {
-    drivetrain.runSpeeds(ChassisVelocities())
+    drivetrain.runVelocities(ChassisVelocities())
     CustomLogger.recordOutput("ActiveCommands/TargetObjectCommand", false)
 
     CustomLogger.recordOutput("TargetObjectCommand/interrupted", interrupted)

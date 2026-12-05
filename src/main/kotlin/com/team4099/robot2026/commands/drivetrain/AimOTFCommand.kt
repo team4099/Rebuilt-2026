@@ -41,7 +41,7 @@ import org.wpilib.driverstation.RobotState
  * Note: This command never ends.
  *
  * @param drivetrain
- * @param vSup Supplier for drivetrain field-relative chassis speeds
+ * @param vSup Supplier for drivetrain field-relative chassis velocities
  * @see com.team4099.robot2026.subsystems.superstructure.shooter.Shooter.calculateLaunchData
  * @author Nathan Arega, Ryan Chung
  */
@@ -123,7 +123,7 @@ class AimOTFCommand(
 
   override fun execute() {
     val (distanceToHub, launchSpeed, timeOfFlight, wantedRotation) =
-        Shooter.calculateLaunchData(drivetrain.pose, drivetrain.chassisSpeeds)
+        Shooter.calculateLaunchData(drivetrain.pose, drivetrain.chassisVelocities)
 
     omega = thetaPID.calculate(drivetrain.rotation, wantedRotation)
 
@@ -157,7 +157,7 @@ class AimOTFCommand(
           speedY = speedY / speedMagnitude.inMetersPerSecond * MAX_VELOCITY_RADIUS.inMetersPerSecond
         }
 
-        drivetrain.runSpeeds(
+        drivetrain.runVelocities(
             ChassisVelocities.fromFieldRelativeSpeeds(
                 speedX, speedY, omega, drivetrain.pose.rotation))
       } else {
@@ -174,7 +174,7 @@ class AimOTFCommand(
   override fun end(interrupted: Boolean) {
     CustomLogger.recordOutput("AimOTFCommand/interrupted", interrupted)
 
-    drivetrain.runSpeeds(ChassisVelocities())
+    drivetrain.runVelocities(ChassisVelocities())
     RobotContainer.isAligning = false
 
     CustomLogger.recordOutput("ActiveCommands/AimOTFCommand", false)

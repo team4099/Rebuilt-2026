@@ -1,7 +1,7 @@
 package com.team4099.robot2026.subsystems.superstructure.climb
 
 import com.team4099.robot2026.config.constants.ClimbConstants
-import com.team4099.robot2026.subsystems.superstructure.Request.ClimbRequest as ClimbRequest
+import com.team4099.robot2026.subsystems.superstructure.Request.ClimbRequest
 import com.team4099.robot2026.util.ControlledByStateMachine
 import com.team4099.robot2026.util.CustomLogger
 import org.team4099.lib.units.base.inInches

@@ -1,6 +1,6 @@
 package com.team4099.robot2026.auto.mode
 
-import bline.commands.BLineCommandsV2 as BLineCommands
+import bline.commands.BLineCommandsV2
 import bline.commands.FollowPathV2
 import bline.path.Path
 import com.team4099.robot2026.commands.AgitateIntakeCommand
@@ -18,7 +18,7 @@ class PreloadL1Auto(
     pathBuilder: (Path) -> FollowPathV2
 ) :
     WrapperCommand(
-        BLineCommands.sequence(
+        BLineCommandsV2.sequence(
             pathBuilder(pathOne).withPoseReset(),
             WaitCommand(1.0),
             AgitateIntakeCommand(superstructure, intake).withTimeout(18.0 - (0.90 + 1.0)),

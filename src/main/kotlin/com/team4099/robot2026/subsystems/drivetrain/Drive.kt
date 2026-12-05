@@ -94,7 +94,7 @@ class Drive(
           DrivetrainConstants.STATE_STDEVS,
           VisionConstants.singleTagStdDevs)
 
-  var targetSpeeds = ChassisVelocities()
+  var targetVelocities = ChassisVelocities()
     private set
 
   init {
@@ -177,9 +177,10 @@ class Drive(
     gyroDisconnectedAlert.set(!gyroInputs.connected && RobotBase.isReal())
 
     CustomLogger.recordOutput("Odometry/pose", pose.pose2d)
-    CustomLogger.recordOutput("SwerveChassisSpeeds/Measured", chassisSpeeds.chassisVelocitiesWPILIB)
+    CustomLogger.recordOutput(
+        "SwerveChassisSpeeds/Measured", chassisVelocities.chassisVelocitiesWPILIB)
 
-    Logger.recordOutput("SwerveStates/Measured", *moduleStates)
+    Logger.recordOutput("SwerveStates/Measured", *moduleVelocities)
 
     CustomLogger.recordOutput("Odometry/inAllianceZone", FieldConstants.inAllianceZone(pose))
     CustomLogger.recordOutput(
@@ -192,39 +193,39 @@ class Drive(
   /**
    * Runs the drive at the desired velocity.
    *
-   * @param speeds Speeds in meters/sec
+   * @param velocities Linear velocities in meters/sec and angular velocity in radians/sec
    */
-  fun runSpeeds(speeds: ChassisVelocities, flipIfRed: Boolean = true) {
-    targetSpeeds = speeds
+  fun runVelocities(velocities: ChassisVelocities, flipIfRed: Boolean = true) {
+    targetVelocities = velocities
 
-    val flippedSpeeds =
+    val flippedVelocities =
         if (flipIfRed && AllianceFlipUtil.shouldFlip())
-            ChassisVelocities(-speeds.vx, -speeds.vy, speeds.omega)
-        else speeds
+            ChassisVelocities(-velocities.vx, -velocities.vy, velocities.omega)
+        else velocities
     // Calculate module setpoints
-    val discreteSpeeds = flippedSpeeds.discretize(Constants.Universal.LOOP_PERIOD_TIME)
-    val setpointStates: Array<SwerveModuleVelocity> =
+    val discreteVelocities = flippedVelocities.discretize(Constants.Universal.LOOP_PERIOD_TIME)
+    val setpointVelocities: Array<SwerveModuleVelocity> =
         SwerveDriveKinematics.desaturateWheelVelocities(
-            kinematics.toSwerveModuleVelocities(discreteSpeeds.chassisVelocitiesWPILIB),
+            kinematics.toSwerveModuleVelocities(discreteVelocities.chassisVelocitiesWPILIB),
             DrivetrainConstants.tunerConstants.kSpeedAt12Volts.inMetersPerSecond)
 
-    // Log unoptimized setpoints and setpoint speeds
-    Logger.recordOutput("SwerveStates/Setpoints", *setpointStates)
-    Logger.recordOutput("SwerveChassisSpeeds/Setpoints", discreteSpeeds.chassisVelocitiesWPILIB)
+    // Log unoptimized setpoints and setpoint velocities
+    Logger.recordOutput("SwerveStates/Setpoints", *setpointVelocities)
+    Logger.recordOutput("SwerveChassisSpeeds/Setpoints", discreteVelocities.chassisVelocitiesWPILIB)
 
     // Send setpoints to modules
-    val optimizedStates = Array(4) { i -> modules[i]!!.runSetpoint(setpointStates[i]) }
+    val optimizedVelocities = Array(4) { i -> modules[i]!!.runSetpoint(setpointVelocities[i]) }
 
     // Log optimized setpoints
-    Logger.recordOutput("SwerveStates/SetpointsOptimized", *optimizedStates)
+    Logger.recordOutput("SwerveStates/SetpointsOptimized", *optimizedVelocities)
   }
 
   fun runTranslationWhileKeepingRotation(vels: Velocity2d, flipIfRed: Boolean = true) {
-    runSpeeds(ChassisVelocities(vels.x, vels.y, targetSpeeds.omega), flipIfRed)
+    runVelocities(ChassisVelocities(vels.x, vels.y, targetVelocities.omega), flipIfRed)
   }
 
   fun runRotationWhileKeepingTranslation(omega: AngularVelocity, flipIfRed: Boolean = true) {
-    runSpeeds(ChassisVelocities(targetSpeeds.vx, targetSpeeds.vy, omega), flipIfRed)
+    runVelocities(ChassisVelocities(targetVelocities.vx, targetVelocities.vy, omega), flipIfRed)
   }
 
   /** Point the module's wheels at the direction specified */
@@ -243,7 +244,7 @@ class Drive(
 
   /** Stops the drive. */
   fun stop() {
-    runSpeeds(ChassisVelocities())
+    runVelocities(ChassisVelocities())
   }
 
   /**
@@ -270,29 +271,29 @@ class Drive(
     return run { runCharacterization(0.0) }.withTimeout(1.0).andThen(sysId.dynamic(direction))
   }
 
-  private val moduleStates: Array<SwerveModuleVelocity?>
-    /** Returns the module states (turn angles and drive velocities) for all of the modules. */
+  private val moduleVelocities: Array<SwerveModuleVelocity?>
+    /** Returns the module velocities (turn angles and drive velocities) for all of the modules. */
     get() {
-      val states: Array<SwerveModuleVelocity?> = arrayOfNulls(4)
+      val velocities: Array<SwerveModuleVelocity?> = arrayOfNulls(4)
       for (i in 0..3) {
-        states[i] = modules[i]!!.state
+        velocities[i] = modules[i]!!.moduleVelocity
       }
-      return states
+      return velocities
     }
 
   private val modulePositions: Array<SwerveModulePosition?>
     /** Returns the module positions (turn angles and drive positions) for all of the modules. */
     get() {
-      val states: Array<SwerveModulePosition?> = arrayOfNulls<SwerveModulePosition>(4)
+      val positions: Array<SwerveModulePosition?> = arrayOfNulls<SwerveModulePosition>(4)
       for (i in 0..3) {
-        states[i] = modules[i]!!.modulePosition
+        positions[i] = modules[i]!!.modulePosition
       }
-      return states
+      return positions
     }
 
-  val chassisSpeeds: ChassisVelocities
-    /** Returns the measured chassis speeds of the robot. */
-    get() = ChassisVelocities(kinematics.toChassisVelocities(*moduleStates))
+  val chassisVelocities: ChassisVelocities
+    /** Returns the measured chassis velocities of the robot. */
+    get() = ChassisVelocities(kinematics.toChassisVelocities(*moduleVelocities))
 
   val wheelRadiusCharacterizationPositions: DoubleArray
     /** Returns the position of each module in radians. */

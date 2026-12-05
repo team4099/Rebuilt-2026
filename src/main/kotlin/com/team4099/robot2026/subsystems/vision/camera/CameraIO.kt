@@ -38,7 +38,7 @@ interface CameraIO {
   val transform: org.team4099.lib.geometry.Transform3d
   val poseMeasurementConsumer: (Pose2dWPILIB?, Double, Matrix<N3?, N1?>) -> Unit
   val drivetrainRotationSupplier: Supplier<Angle>
-  val drivetrainChassisSpeedsSupplier: Supplier<ChassisVelocities>
+  val drivetrainChassisVelocitiesSupplier: Supplier<ChassisVelocities>
 
   val camera: PhotonCamera
   var cameraSim: PhotonCameraSim?
@@ -46,7 +46,7 @@ interface CameraIO {
   val photonEstimator: PhotonPoseEstimator
 
   fun shouldAcceptPose(
-      chassisSpeeds: ChassisVelocities,
+      chassisVelocities: ChassisVelocities,
       visionPose: Pose3d,
       ambiguityRating: Double
   ): Boolean {
@@ -61,8 +61,8 @@ interface CameraIO {
 
     if (outOfFieldBounds) return false
 
-    val linearSpeed = hypot(chassisSpeeds.vx, chassisSpeeds.vy)
-    val angularSpeed = chassisSpeeds.omega.absoluteValue
+    val linearSpeed = hypot(chassisVelocities.vx, chassisVelocities.vy)
+    val angularSpeed = chassisVelocities.omega.absoluteValue
 
     return linearSpeed <= VisionConstants.POSE_ACCEPTANCE_MAX_LINEAR_SPEED &&
         angularSpeed <= VisionConstants.POSE_ACCEPTANCE_MAX_ANGULAR_SPEED
@@ -182,7 +182,7 @@ interface CameraIO {
 
               inputs.frameAccepted =
                   shouldAcceptPose(
-                      drivetrainChassisSpeedsSupplier.get(),
+                      drivetrainChassisVelocitiesSupplier.get(),
                       inputs.frame,
                       avgAmbiguityAcrossTargets)
 

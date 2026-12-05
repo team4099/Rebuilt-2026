@@ -55,7 +55,7 @@ class Superstructure(
     private set
 
   val launchData: Shooter.Companion.CalculatedLaunchData
-    get() = Shooter.calculateLaunchData(drivetrain.pose, drivetrain.chassisSpeeds)
+    get() = Shooter.calculateLaunchData(drivetrain.pose, drivetrain.chassisVelocities)
 
   var overrideShooterVelocity = false
   var defenseMode = false

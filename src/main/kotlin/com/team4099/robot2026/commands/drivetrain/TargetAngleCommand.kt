@@ -118,7 +118,7 @@ class TargetAngleCommand(
 
     val speed = driver.driveSpeedClampedSupplier(driveX, driveY, slowMode)
 
-    drivetrain.runSpeeds(
+    drivetrain.runVelocities(
         ChassisVelocities.fromFieldRelativeSpeeds(
             speed.first, speed.second, thetaFeedback, drivetrain.rotation))
   }
@@ -131,7 +131,7 @@ class TargetAngleCommand(
     CustomLogger.recordDebugOutput("ActiveCommands/TargetAngleCommand", false)
     val speed = driver.driveSpeedClampedSupplier(driveX, driveY, slowMode)
     val rotation = driver.rotationSpeedClampedSupplier(turn, slowMode)
-    drivetrain.runSpeeds(
+    drivetrain.runVelocities(
         ChassisVelocities.fromFieldRelativeSpeeds(
             speed.first, speed.second, rotation, drivetrain.pose.rotation))
   }

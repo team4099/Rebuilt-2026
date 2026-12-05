@@ -1,8 +1,9 @@
 package com.team4099.robot2026.auto
 
-import bline.commands.BLineCommandsV2 as BLineCommands
-import bline.commands.FollowPathV2 as FollowPath
+import bline.commands.BLineCommandsV2
+import bline.commands.FollowPathV2
 import bline.following.DriveType
+import bline.path.Path
 import com.team4099.robot2026.auto.mode.EjectSwipe
 import com.team4099.robot2026.auto.mode.ExamplePathAuto
 import com.team4099.robot2026.auto.mode.IntakeQuadrantFollowClose
@@ -29,19 +30,19 @@ import org.wpilib.command2.Command
 import org.wpilib.command2.Commands
 import org.wpilib.command2.InstantCommand
 import org.wpilib.command2.WaitCommand
-import org.wpilib.math.kinematics.ChassisVelocities as WPILIBSpeeds
+import org.wpilib.math.kinematics.ChassisVelocities as WPILIBChassisVelocities
 import org.wpilib.networktables.DoubleEntry
 import org.wpilib.networktables.NetworkTableInstance
 import org.wpilib.util.Alert
 
 class AutonomousSelector(val drivetrain: Drive) {
   private var autonomousModeChooser: LoggedNetworkChooser<AutonomousMode> =
-      LoggedNetworkChooser("/SmartDashboard/AutonomousMode")
+      LoggedNetworkChooser("/Pre-match/AutonomousMode")
   private val waitBeforeCommandSlider: DoubleEntry
   private var fieldSideChooser: LoggedNetworkChooser<Boolean> =
-      LoggedNetworkChooser("/SmartDashboard/FieldSide")
+      LoggedNetworkChooser("/Pre-match/FieldSide")
 
-  private val pathBuilder: (bline.path.Path) -> FollowPath
+  private val pathBuilder: (Path) -> FollowPathV2
 
   private val autoAimOTFCommand = AimOTFCommand(drivetrain, timeout = 20.seconds)
 
@@ -70,20 +71,18 @@ class AutonomousSelector(val drivetrain: Drive) {
     autonomousModeChooser.add("Do nothing", AutonomousMode.DO_NOTHING)
 
     waitBeforeCommandSlider =
-        NetworkTableInstance.getDefault()
-            .getDoubleTopic("/Shuffleboard/Pre-match/Wait Time")
-            .getEntry(0.0)
+        NetworkTableInstance.getDefault().getDoubleTopic("/Pre-match/Wait Time").getEntry(0.0)
     waitBeforeCommandSlider.setDefault(0.0)
 
     val builder =
-        FollowPath.Builder(
+        FollowPathV2.Builder(
                 DriveType.SWERVE,
                 drivetrain,
                 { drivetrain.pose.pose2d },
                 { startingPose -> drivetrain.pose = Pose2d(startingPose) },
-                { drivetrain.chassisSpeeds.chassisVelocitiesWPILIB },
-                { speeds: WPILIBSpeeds ->
-                  drivetrain.runSpeeds(ChassisVelocities(speeds), flipIfRed = false)
+                { drivetrain.chassisVelocities.chassisVelocitiesWPILIB },
+                { velocities: WPILIBChassisVelocities ->
+                  drivetrain.runVelocities(ChassisVelocities(velocities), flipIfRed = false)
                 },
                 PIDController(
                         DrivetrainConstants.PID.AUTO_POS_KP,
@@ -107,22 +106,22 @@ class AutonomousSelector(val drivetrain: Drive) {
   }
 
   fun registerEventTriggers(superstructure: Superstructure) {
-    FollowPath.registerEventTrigger("startIntaking", superstructure.requestIntakeCommand())
-    FollowPath.registerEventTrigger("stopIntaking", superstructure.requestIdleCommand())
-    FollowPath.registerEventTrigger("startShooting", superstructure.requestScoreCommand())
-    FollowPath.registerEventTrigger("stopShooting", superstructure.requestIdleCommand())
-    FollowPath.registerEventTrigger(
+    FollowPathV2.registerEventTrigger("startIntaking", superstructure.requestIntakeCommand())
+    FollowPathV2.registerEventTrigger("stopIntaking", superstructure.requestIdleCommand())
+    FollowPathV2.registerEventTrigger("startShooting", superstructure.requestScoreCommand())
+    FollowPathV2.registerEventTrigger("stopShooting", superstructure.requestIdleCommand())
+    FollowPathV2.registerEventTrigger(
         "startAiming",
         Commands.runOnce({
-              FollowPath.overrideRotation(
+              FollowPathV2.overrideRotation(
                   { autoAimOTFCommand.omega.inRadiansPerSecond },
-                  FollowPath.RotationOverrideBehavior.BYPASS_CONSTRAINTS)
+                  FollowPathV2.RotationOverrideBehavior.BYPASS_CONSTRAINTS)
             })
-            .andThen(BLineCommands.deferredProxy { autoAimOTFCommand }))
-    FollowPath.registerEventTrigger(
-        "stopAiming", Commands.runOnce({ FollowPath.clearRotationOverride() }))
-    FollowPath.registerEventTrigger("startEject", superstructure.requestEjectCommand())
-    FollowPath.registerEventTrigger("endEject", superstructure.requestIdleCommand())
+            .andThen(BLineCommandsV2.deferredProxy { autoAimOTFCommand }))
+    FollowPathV2.registerEventTrigger(
+        "stopAiming", Commands.runOnce({ FollowPathV2.clearRotationOverride() }))
+    FollowPathV2.registerEventTrigger("startEject", superstructure.requestEjectCommand())
+    FollowPathV2.registerEventTrigger("endEject", superstructure.requestIdleCommand())
   }
 
   val waitTime: Time
@@ -144,27 +143,27 @@ class AutonomousSelector(val drivetrain: Drive) {
           AutonomousMode.AUTOPOS -> TuningAutoPos(drivetrain, pathBuilder)
           AutonomousMode.INTAKE_QUAD_L1 ->
               IntakeQuadrantL1(drivetrain, superstructure, intake, pathBuilder).finallyDo { _ ->
-                FollowPath.clearRotationOverride()
+                FollowPathV2.clearRotationOverride()
               }
           AutonomousMode.INTAKE_QUAD_STEAL ->
               IntakeQuadrantSteal(drivetrain, superstructure, intake, pathBuilder).finallyDo { _ ->
-                FollowPath.clearRotationOverride()
+                FollowPathV2.clearRotationOverride()
               }
           AutonomousMode.PRELOAD_BUMP_CENTER ->
               PreloadL1Auto(drivetrain, superstructure, intake, pathBuilder).finallyDo { _ ->
-                FollowPath.clearRotationOverride()
+                FollowPathV2.clearRotationOverride()
               }
           AutonomousMode.INTAKE_FOLLOW_CLOSE ->
               IntakeQuadrantFollowClose(drivetrain, superstructure, intake, pathBuilder)
-                  .finallyDo { _ -> FollowPath.clearRotationOverride() }
+                  .finallyDo { _ -> FollowPathV2.clearRotationOverride() }
           AutonomousMode.INTAKE_FOLLOW_FAR ->
               IntakeQuadrantFollowFar(drivetrain, superstructure, intake, pathBuilder).finallyDo { _
                 ->
-                FollowPath.clearRotationOverride()
+                FollowPathV2.clearRotationOverride()
               }
           AutonomousMode.EJECT_SWIPE ->
               EjectSwipe(drivetrain, superstructure, intake, pathBuilder).finallyDo { _ ->
-                FollowPath.clearRotationOverride()
+                FollowPathV2.clearRotationOverride()
               }
           AutonomousMode.DO_NOTHING -> InstantCommand()
           else -> InstantCommand()

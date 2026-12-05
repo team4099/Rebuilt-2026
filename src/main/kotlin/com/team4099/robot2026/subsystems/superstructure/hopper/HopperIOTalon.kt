@@ -1,6 +1,7 @@
 package com.team4099.robot2026.subsystems.superstructure.hopper
 
 import com.ctre.phoenix6.BaseStatusSignal
+import com.ctre.phoenix6.CANBus
 import com.ctre.phoenix6.StatusSignal
 import com.ctre.phoenix6.configs.Slot0Configs
 import com.ctre.phoenix6.configs.TalonFXConfiguration
@@ -37,15 +38,14 @@ import org.team4099.lib.units.derived.rotations
 import org.team4099.lib.units.derived.volts
 import org.team4099.lib.units.inRotationsPerSecond
 import org.team4099.lib.units.perSecond
-import org.wpilib.units.measure.AngularAcceleration as WPIAngularAcceleration
+import org.wpilib.units.measure.AngularAcceleration
 import org.wpilib.units.measure.AngularVelocity as WPIAngularVelocity
 import org.wpilib.units.measure.Current
-import org.wpilib.units.measure.Temperature as WPITemp
+import org.wpilib.units.measure.Temperature
 import org.wpilib.units.measure.Voltage
 
 object HopperIOTalon : HopperIO {
-  private val hopperTalon: TalonFX =
-      TalonFX(Constants.Hopper.HOPPER_MOTOR_ID, com.ctre.phoenix6.CANBus())
+  private val hopperTalon: TalonFX = TalonFX(Constants.Hopper.HOPPER_MOTOR_ID, CANBus())
   private val configs: TalonFXConfiguration = TalonFXConfiguration()
   private val slot0Configs: Slot0Configs = configs.Slot0
   private val hopperSensor =
@@ -55,9 +55,9 @@ object HopperIOTalon : HopperIO {
   var statorCurrentSignal: StatusSignal<Current>
   var supplyCurrentSignal: StatusSignal<Voltage>
   var torqueCurrentSignal: StatusSignal<Current>
-  var tempSignal: StatusSignal<WPITemp>
+  var tempSignal: StatusSignal<Temperature>
   var voltageSignal: StatusSignal<Voltage>
-  var accelSignal: StatusSignal<WPIAngularAcceleration>
+  var accelSignal: StatusSignal<AngularAcceleration>
   var velocitySignal: StatusSignal<WPIAngularVelocity>
 
   val voltageOut = VoltageOut(0.volts.inVolts) // .withEnableFOC(true)

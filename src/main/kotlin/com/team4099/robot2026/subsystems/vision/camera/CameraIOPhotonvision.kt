@@ -24,7 +24,7 @@ class CameraIOPhotonvision(
     override val transform: Transform3d,
     override val poseMeasurementConsumer: (Pose2d?, Double, Matrix<N3?, N1?>) -> Unit,
     override val drivetrainRotationSupplier: Supplier<Angle>,
-    override val drivetrainChassisSpeedsSupplier: Supplier<ChassisVelocities>
+    override val drivetrainChassisVelocitiesSupplier: Supplier<ChassisVelocities>
 ) : CameraIO {
   override val photonEstimator: PhotonPoseEstimator =
       PhotonPoseEstimator(FieldConstants.fieldLayout, transform.transform3d)

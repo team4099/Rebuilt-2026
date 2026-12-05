@@ -1,6 +1,6 @@
 package com.team4099.robot2026
 
-import bline.commands.FollowPathV2 as FollowPath
+import bline.commands.FollowPathV2
 import com.ctre.phoenix6.SignalLogger
 import com.team4099.lib.hal.Clock
 import com.team4099.robot2026.commands.drivetrain.DrivePathOTF
@@ -32,6 +32,7 @@ import org.wpilib.command2.Command
 import org.wpilib.command2.CommandScheduler
 import org.wpilib.driverstation.Alliance
 import org.wpilib.driverstation.MatchState
+import org.wpilib.driverstation.internal.DriverStationBackend
 import org.wpilib.framework.RobotBase
 import org.wpilib.hardware.hal.AllianceStationID
 import org.wpilib.hardware.power.PowerDistribution
@@ -39,29 +40,27 @@ import org.wpilib.net.WebServer
 import org.wpilib.simulation.DriverStationSim
 import org.wpilib.system.Filesystem
 import org.wpilib.util.Alert
-import org.wpilib.util.Alert.Level as AlertType
+import org.wpilib.util.Alert.Level
 
 object Robot : LoggedRobot() {
   val logFolderAlert =
       Alert(
           "logFolderMissing",
           "Log folder path does not exist. Data will NOT be logged.",
-          AlertType.HIGH)
+          Level.HIGH)
   val logReceiverQueueAlert =
       Alert(
           "logQueueOverflow",
           "Logging queue exceeded capacity, data will NOT be logged.",
-          AlertType.HIGH)
+          Level.HIGH)
   val logOpenFileAlert =
-      Alert("logFileOpenFailed", "Failed to open log file. Data will NOT be logged", AlertType.HIGH)
+      Alert("logFileOpenFailed", "Failed to open log file. Data will NOT be logged", Level.HIGH)
   val logWriteAlert =
       Alert(
-          "logFileWriteFailed",
-          "Failed write to the log file. Data will NOT be logged",
-          AlertType.HIGH)
-  val logSimulationAlert = Alert("simulation", "Running in simulation", AlertType.LOW)
+          "logFileWriteFailed", "Failed write to the log file. Data will NOT be logged", Level.HIGH)
+  val logSimulationAlert = Alert("simulation", "Running in simulation", Level.LOW)
   val logTuningModeEnabled =
-      Alert("tuningMode", "Tuning Mode Enabled. Expect loop times to be greater", AlertType.MEDIUM)
+      Alert("tuningMode", "Tuning Mode Enabled. Expect loop times to be greater", Level.MEDIUM)
 
   lateinit var autonomousCommand: Command
   var scoringFirst: Boolean = false
@@ -123,7 +122,7 @@ object Robot : LoggedRobot() {
         }
       }
 
-      // initialize mech2d stuff
+      DriverStationBackend.silenceJoystickConnectionAlert(true)
     }
 
     Logger.start() // no more configuration allowed
@@ -155,16 +154,16 @@ object Robot : LoggedRobot() {
 
     Logger.recordOutput("TuningMode", Constants.Tuning.TUNING_MODE)
 
-    FollowPath.setDoubleLoggingConsumer { value ->
+    FollowPathV2.setDoubleLoggingConsumer { value ->
       CustomLogger.recordOutput(value.getFirst(), value.getSecond())
     }
-    FollowPath.setBooleanLoggingConsumer { value ->
+    FollowPathV2.setBooleanLoggingConsumer { value ->
       CustomLogger.recordOutput(value.getFirst(), value.getSecond())
     }
-    FollowPath.setPoseLoggingConsumer { value ->
+    FollowPathV2.setPoseLoggingConsumer { value ->
       CustomLogger.recordOutput(value.getFirst(), value.getSecond())
     }
-    FollowPath.setTranslationListLoggingConsumer { value ->
+    FollowPathV2.setTranslationListLoggingConsumer { value ->
       CustomLogger.recordOutput(value.getFirst(), value.getSecond())
     }
   }
@@ -189,6 +188,9 @@ object Robot : LoggedRobot() {
 
   override fun robotPeriodic() {
     val startTime = Clock.timestamp
+
+    Logger.recordOutput(
+        "Pre-match/Alliance Selected", MatchState.getAlliance().map { it.name }.orElse("Unknown"))
 
     // begin scheduling all commands
     CommandScheduler.getInstance().run()

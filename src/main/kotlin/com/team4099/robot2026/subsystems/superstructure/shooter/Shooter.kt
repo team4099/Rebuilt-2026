@@ -59,7 +59,7 @@ import org.wpilib.math.util.MathUtil
 import org.wpilib.math.util.Nat
 import org.wpilib.sysid.SysIdRoutineLog
 import org.wpilib.units.Units.Volts
-import org.wpilib.units.measure.Voltage as WPILibVoltage
+import org.wpilib.units.measure.Voltage
 
 class Shooter(private val io: ShooterIO) : ControlledByStateMachine() {
   val inputs = ShooterIO.ShooterInputs()
@@ -110,7 +110,7 @@ class Shooter(private val io: ShooterIO) : ControlledByStateMachine() {
                 }
               }),
           Mechanism(
-              { volts: WPILibVoltage ->
+              { volts: Voltage ->
                 currentRequest = Request.ShooterRequest.OpenLoop(volts.`in`(Volts).volts)
               },
               null,
@@ -223,7 +223,7 @@ class Shooter(private val io: ShooterIO) : ControlledByStateMachine() {
      * TODO Currently, this assumes the shooter is facing in the +x direction. This can be changed.
      *
      * @param drivetrainPose Instantaneous field-relative pose of the drivetrain
-     * @param chassisSpeeds Instantaneous robot-relative speeds of the chassis
+     * @param chassisVelocities Instantaneous robot-relative velocities of the chassis
      * @return [CalculatedLaunchData] A data class containing the following information about the
      *   trajectory and other information: shooter position, launch velocity on the field plane,
      *   launch velocity in the vertical direction, time of flight, and the desired rotation to aim
@@ -232,11 +232,11 @@ class Shooter(private val io: ShooterIO) : ControlledByStateMachine() {
      */
     fun calculateLaunchData(
         drivetrainPose: Pose2d,
-        chassisSpeeds: ChassisVelocities
+        chassisVelocities: ChassisVelocities
     ): CalculatedLaunchData {
       return calculateLaunchData(
           drivetrainPose,
-          chassisSpeeds,
+          chassisVelocities,
           if (FieldConstants.inTrenchAllianceZone(drivetrainPose)) {
             FieldConstants.HUB_POSE
           } else {
@@ -250,7 +250,7 @@ class Shooter(private val io: ShooterIO) : ControlledByStateMachine() {
 
     /**
      * Calculates the required velocity to shoot towards a targeted pose, based off the drivetrain's
-     * current position and chassis speeds.
+     * current position and chassis velocities.
      *
      * Bases the required velocity off of the momentum provided by the inertia of the drivetrain, as
      * well as drag. A linear feedforward term is calculated based off distance from the adjusted
@@ -259,7 +259,7 @@ class Shooter(private val io: ShooterIO) : ControlledByStateMachine() {
      * TODO Currently, this assumes the shooter is facing in the +x direction. This can be changed.
      *
      * @param drivetrainPose Instantaneous field-relative pose of the drivetrain
-     * @param chassisSpeeds Instantaneous robot-relative speeds of the chassis
+     * @param chassisVelocities Instantaneous robot-relative velocities of the chassis
      * @param targetTranslation The non-adjusted field-relative pose of the target.
      * @return [CalculatedLaunchData] A data class containing the following information about the
      *   trajectory and other information: shooter position, launch velocity on the field plane,
@@ -269,7 +269,7 @@ class Shooter(private val io: ShooterIO) : ControlledByStateMachine() {
      */
     fun calculateLaunchData(
         drivetrainPose: Pose2d,
-        chassisSpeeds: ChassisVelocities,
+        chassisVelocities: ChassisVelocities,
         targetTranslation: Translation3d
     ): CalculatedLaunchData {
       val rotatedShooter =
@@ -285,23 +285,23 @@ class Shooter(private val io: ShooterIO) : ControlledByStateMachine() {
           sqrt(shooterTTargetX.inMeters.pow(2) + shooterTTargetY.inMeters.pow(2)).meters
 
       // Get field-relative drivetrain velocity, and convert it into a vector.
-      val fieldSpeeds =
+      val fieldVelocities =
           ChassisVelocities(
-              chassisSpeeds.chassisVelocitiesWPILIB.toFieldRelative(
+              chassisVelocities.chassisVelocitiesWPILIB.toFieldRelative(
                   drivetrainPose.rotation.inRotation2ds))
 
       // Shooter tangential velocity
       val shooterCurrentTransform =
           ShooterConstants.SHOOTER_OFFSET.translation.rotateBy(drivetrainPose.rotation)
-      val shooterSpeeds =
+      val shooterVelocities =
           Velocity2d(
-                  (shooterCurrentTransform.x * fieldSpeeds.omega.inRadiansPerSecond +
+                  (shooterCurrentTransform.x * fieldVelocities.omega.inRadiansPerSecond +
                           Constants.Universal.EPSILON.meters)
                       .perSecond,
-                  (shooterCurrentTransform.y * fieldSpeeds.omega.inRadiansPerSecond +
+                  (shooterCurrentTransform.y * fieldVelocities.omega.inRadiansPerSecond +
                           Constants.Universal.EPSILON.meters)
                       .perSecond)
-              .rotateBy(90.degrees * fieldSpeeds.omega.sign)
+              .rotateBy(90.degrees * fieldVelocities.omega.sign)
 
       val driveVector =
           Vector(
@@ -309,8 +309,8 @@ class Shooter(private val io: ShooterIO) : ControlledByStateMachine() {
                   Nat.N2(),
                   Nat.N1(),
                   doubleArrayOf(
-                      (fieldSpeeds.vx + shooterSpeeds.x).inMetersPerSecond,
-                      (fieldSpeeds.vy + shooterSpeeds.y).inMetersPerSecond)))
+                      (fieldVelocities.vx + shooterVelocities.x).inMetersPerSecond,
+                      (fieldVelocities.vy + shooterVelocities.y).inMetersPerSecond)))
 
       val robotTHubVector =
           Vector(

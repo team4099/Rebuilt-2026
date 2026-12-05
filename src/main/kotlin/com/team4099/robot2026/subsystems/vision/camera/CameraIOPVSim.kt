@@ -27,7 +27,7 @@ class CameraIOPVSim(
     override val poseMeasurementConsumer: (Pose2d?, Double, Matrix<N3?, N1?>) -> Unit = { _, _, _ ->
     },
     override val drivetrainRotationSupplier: Supplier<Angle>,
-    override val drivetrainChassisSpeedsSupplier: Supplier<ChassisVelocities>
+    override val drivetrainChassisVelocitiesSupplier: Supplier<ChassisVelocities>
 ) : CameraIO {
   private val cameraProperties: SimCameraProperties = SimCameraProperties()
 
