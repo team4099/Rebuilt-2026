@@ -1,7 +1,6 @@
 package com.team4099.robot2026.subsystems.superstructure.feeder
 
 import com.ctre.phoenix6.BaseStatusSignal
-import com.ctre.phoenix6.CANBus
 import com.ctre.phoenix6.StatusSignal
 import com.ctre.phoenix6.configs.TalonFXConfiguration
 import com.ctre.phoenix6.controls.MotionMagicVelocityVoltage
@@ -9,6 +8,7 @@ import com.ctre.phoenix6.controls.VoltageOut
 import com.ctre.phoenix6.hardware.TalonFX
 import com.ctre.phoenix6.signals.InvertedValue
 import com.ctre.phoenix6.signals.NeutralModeValue
+import com.team4099.robot2026.config.constants.CANBuses
 import com.team4099.robot2026.config.constants.Constants
 import com.team4099.robot2026.config.constants.FeederConstants
 import org.team4099.lib.units.AngularVelocity
@@ -26,29 +26,29 @@ import org.team4099.lib.units.derived.volts
 import org.team4099.lib.units.inRotationsPerSecond
 import org.team4099.lib.units.perMinute
 import org.team4099.lib.units.perSecond
-import org.wpilib.units.measure.Angle
-import org.wpilib.units.measure.AngularAcceleration
+import org.wpilib.units.measure.Angle as WPILibAngle
+import org.wpilib.units.measure.AngularAcceleration as WPILibAngularAcceleration
 import org.wpilib.units.measure.AngularVelocity as WPILibAngularVelocity
-import org.wpilib.units.measure.Current
-import org.wpilib.units.measure.Temperature
-import org.wpilib.units.measure.Voltage
+import org.wpilib.units.measure.Current as WPILibCurrent
+import org.wpilib.units.measure.Temperature as WPILibTemperature
+import org.wpilib.units.measure.Voltage as WPILibVoltage
 
 object FeederIOTalonFX : FeederIO {
 
-  private val feederTalon: TalonFX = TalonFX(Constants.Feeder.FEEDER_MOTOR_ID, CANBus())
+  private val feederTalon: TalonFX = TalonFX(Constants.Feeder.FEEDER_MOTOR_ID, CANBuses.defaultBus)
   private val feederConfiguration: TalonFXConfiguration = TalonFXConfiguration()
 
   private val feederSensor =
       ctreAngularMechanismSensor(
           feederTalon, FeederConstants.GEAR_RATIO, FeederConstants.VOLTAGE_COMPENSATION)
 
-  var feederAppliedVoltageStatusSignal: StatusSignal<Voltage>
-  var feederStatorCurrentStatusSignal: StatusSignal<Current>
-  var feederSupplyCurrentStatusSignal: StatusSignal<Current>
-  var feederTempStatusSignal: StatusSignal<Temperature>
+  var feederAppliedVoltageStatusSignal: StatusSignal<WPILibVoltage>
+  var feederStatorCurrentStatusSignal: StatusSignal<WPILibCurrent>
+  var feederSupplyCurrentStatusSignal: StatusSignal<WPILibCurrent>
+  var feederTempStatusSignal: StatusSignal<WPILibTemperature>
   var feederVelocityStatusSignal: StatusSignal<WPILibAngularVelocity>
-  var feederAccelerationStatusSignal: StatusSignal<AngularAcceleration>
-  var feederPositionStatusSignal: StatusSignal<Angle>
+  var feederAccelerationStatusSignal: StatusSignal<WPILibAngularAcceleration>
+  var feederPositionStatusSignal: StatusSignal<WPILibAngle>
 
   val voltageControl: VoltageOut = VoltageOut(0.volts.inVolts).withEnableFOC(true)
   val velocityControl: MotionMagicVelocityVoltage =

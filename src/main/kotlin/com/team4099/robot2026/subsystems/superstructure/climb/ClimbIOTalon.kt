@@ -1,7 +1,6 @@
 package com.team4099.robot2026.subsystems.superstructure.climb
 
 import com.ctre.phoenix6.BaseStatusSignal
-import com.ctre.phoenix6.CANBus
 import com.ctre.phoenix6.StatusSignal
 import com.ctre.phoenix6.configs.TalonFXConfiguration
 import com.ctre.phoenix6.controls.MotionMagicVoltage
@@ -9,6 +8,7 @@ import com.ctre.phoenix6.controls.VoltageOut
 import com.ctre.phoenix6.hardware.TalonFX
 import com.ctre.phoenix6.signals.InvertedValue
 import com.ctre.phoenix6.signals.NeutralModeValue
+import com.team4099.robot2026.config.constants.CANBuses
 import com.team4099.robot2026.config.constants.ClimbConstants
 import com.team4099.robot2026.config.constants.Constants
 import org.team4099.lib.units.base.Length
@@ -27,14 +27,14 @@ import org.team4099.lib.units.derived.inVoltsPerInch
 import org.team4099.lib.units.derived.inVoltsPerInchPerSecond
 import org.team4099.lib.units.derived.inVoltsPerInchSeconds
 import org.team4099.lib.units.derived.volts
-import org.wpilib.units.measure.Angle
-import org.wpilib.units.measure.AngularVelocity
-import org.wpilib.units.measure.Current
-import org.wpilib.units.measure.Temperature
-import org.wpilib.units.measure.Voltage
+import org.wpilib.units.measure.Angle as WPILibAngle
+import org.wpilib.units.measure.AngularVelocity as WPILibAngularVelocity
+import org.wpilib.units.measure.Current as WPILibCurrent
+import org.wpilib.units.measure.Temperature as WPILibTemperature
+import org.wpilib.units.measure.Voltage as WPILibVoltage
 
 object ClimbIOTalon : ClimbIO {
-  private val talon: TalonFX = TalonFX(Constants.Climb.CLIMB_MOTOR_ID, CANBus())
+  private val talon: TalonFX = TalonFX(Constants.Climb.CLIMB_MOTOR_ID, CANBuses.defaultBus)
 
   private val configs: TalonFXConfiguration = TalonFXConfiguration()
   private val slot0Configs = configs.Slot0
@@ -50,13 +50,13 @@ object ClimbIOTalon : ClimbIO {
           ClimbConstants.DRUM_DIAMETER,
           ClimbConstants.VOLTAGE_COMPENSATION)
 
-  private var statorCurrentSignal: StatusSignal<Current>
-  private var supplyCurrentSignal: StatusSignal<Current>
-  private var tempSignal: StatusSignal<Temperature>
-  private var positionSignal: StatusSignal<Angle>
-  private var velocitySignal: StatusSignal<AngularVelocity>
+  private var statorCurrentSignal: StatusSignal<WPILibCurrent>
+  private var supplyCurrentSignal: StatusSignal<WPILibCurrent>
+  private var tempSignal: StatusSignal<WPILibTemperature>
+  private var positionSignal: StatusSignal<WPILibAngle>
+  private var velocitySignal: StatusSignal<WPILibAngularVelocity>
 
-  private var motorVoltage: StatusSignal<Voltage>
+  private var motorVoltage: StatusSignal<WPILibVoltage>
 
   init {
     talon.clearStickyFaults()

@@ -19,8 +19,8 @@ import org.wpilib.command2.sysid.SysIdRoutine
 import org.wpilib.command2.sysid.SysIdRoutine.Mechanism
 import org.wpilib.framework.RobotBase
 import org.wpilib.sysid.SysIdRoutineLog
-import org.wpilib.units.Units.Volts
-import org.wpilib.units.measure.Voltage
+import org.wpilib.units.Units.Volts as WPILibVolts
+import org.wpilib.units.measure.Voltage as WPILibVoltage
 
 class Hopper(private val io: HopperIO) : ControlledByStateMachine() {
   var hopperVoltageTarget = 0.0.volts
@@ -44,7 +44,7 @@ class Hopper(private val io: HopperIO) : ControlledByStateMachine() {
       SysIdRoutine(
           SysIdRoutine.Config(
               null, // Use default ramp rate (1 V/s)
-              Volts.of(3.0), // Reduce dynamic step voltage to 4 to prevent brownout
+              WPILibVolts.of(3.0), // Reduce dynamic step voltage to 4 to prevent brownout
               null // Use default timeout (10 s)
               )
           // Log state with Phoenix SignalLogger class
@@ -55,8 +55,8 @@ class Hopper(private val io: HopperIO) : ControlledByStateMachine() {
                 }
               },
           Mechanism(
-              { volts: Voltage ->
-                currentRequest = HopperRequest.OpenLoop(volts.`in`(Volts).volts)
+              { volts: WPILibVoltage ->
+                currentRequest = HopperRequest.OpenLoop(volts.`in`(WPILibVolts).volts)
               },
               null,
               object : SubsystemBase("Hopper") {}))

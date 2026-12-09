@@ -16,6 +16,7 @@ import com.ctre.phoenix6.swerve.SwerveModuleConstants
 import com.ctre.phoenix6.swerve.SwerveModuleConstants.DriveMotorArrangement
 import com.ctre.phoenix6.swerve.SwerveModuleConstants.SteerMotorArrangement
 import com.ctre.phoenix6.swerve.SwerveModuleConstantsFactory
+import com.team4099.robot2026.config.constants.CANBuses
 import com.team4099.robot2026.config.constants.DrivetrainConstants
 import com.team4099.robot2026.config.constants.GyroConstants
 import org.team4099.lib.units.base.feet
@@ -136,7 +137,7 @@ object TestBotTunerConstants : TunerConstants {
 
   // CAN bus that the devices are located on;
   // All swerve devices must share the same CAN bus
-  override val kCANBus: CANBus = CANBus()
+  override val kCANBus: CANBus = CANBuses.defaultBus
 
   // Theoretical free speed (m/s) at 12 V applied output;
   // This needs to be tuned to your individual robot

@@ -1,7 +1,6 @@
 package com.team4099.robot2026.subsystems.superstructure.hopper
 
 import com.ctre.phoenix6.BaseStatusSignal
-import com.ctre.phoenix6.CANBus
 import com.ctre.phoenix6.StatusSignal
 import com.ctre.phoenix6.configs.Slot0Configs
 import com.ctre.phoenix6.configs.TalonFXConfiguration
@@ -11,6 +10,7 @@ import com.ctre.phoenix6.hardware.TalonFX
 import com.ctre.phoenix6.signals.InvertedValue
 import com.ctre.phoenix6.signals.NeutralModeValue
 import com.team4099.lib.math.clamp
+import com.team4099.robot2026.config.constants.CANBuses
 import com.team4099.robot2026.config.constants.Constants
 import com.team4099.robot2026.config.constants.HopperConstants
 import org.team4099.lib.units.AngularVelocity
@@ -38,27 +38,27 @@ import org.team4099.lib.units.derived.rotations
 import org.team4099.lib.units.derived.volts
 import org.team4099.lib.units.inRotationsPerSecond
 import org.team4099.lib.units.perSecond
-import org.wpilib.units.measure.AngularAcceleration
-import org.wpilib.units.measure.AngularVelocity as WPIAngularVelocity
-import org.wpilib.units.measure.Current
-import org.wpilib.units.measure.Temperature
-import org.wpilib.units.measure.Voltage
+import org.wpilib.units.measure.AngularAcceleration as WPILibAngularAcceleration
+import org.wpilib.units.measure.AngularVelocity as WPILibAngularVelocity
+import org.wpilib.units.measure.Current as WPILibCurrent
+import org.wpilib.units.measure.Temperature as WPILibTemperature
+import org.wpilib.units.measure.Voltage as WPILibVoltage
 
 object HopperIOTalon : HopperIO {
-  private val hopperTalon: TalonFX = TalonFX(Constants.Hopper.HOPPER_MOTOR_ID, CANBus())
+  private val hopperTalon: TalonFX = TalonFX(Constants.Hopper.HOPPER_MOTOR_ID, CANBuses.defaultBus)
   private val configs: TalonFXConfiguration = TalonFXConfiguration()
   private val slot0Configs: Slot0Configs = configs.Slot0
   private val hopperSensor =
       ctreAngularMechanismSensor(
           hopperTalon, HopperConstants.GEAR_RATIO, HopperConstants.VOLTAGE_COMPENSATION)
 
-  var statorCurrentSignal: StatusSignal<Current>
-  var supplyCurrentSignal: StatusSignal<Voltage>
-  var torqueCurrentSignal: StatusSignal<Current>
-  var tempSignal: StatusSignal<Temperature>
-  var voltageSignal: StatusSignal<Voltage>
-  var accelSignal: StatusSignal<AngularAcceleration>
-  var velocitySignal: StatusSignal<WPIAngularVelocity>
+  var statorCurrentSignal: StatusSignal<WPILibCurrent>
+  var supplyCurrentSignal: StatusSignal<WPILibVoltage>
+  var torqueCurrentSignal: StatusSignal<WPILibCurrent>
+  var tempSignal: StatusSignal<WPILibTemperature>
+  var voltageSignal: StatusSignal<WPILibVoltage>
+  var accelSignal: StatusSignal<WPILibAngularAcceleration>
+  var velocitySignal: StatusSignal<WPILibAngularVelocity>
 
   val voltageOut = VoltageOut(0.volts.inVolts) // .withEnableFOC(true)
   val velocityControl =

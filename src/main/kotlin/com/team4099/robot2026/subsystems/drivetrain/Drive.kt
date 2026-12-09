@@ -56,10 +56,10 @@ import org.wpilib.math.numbers.N1
 import org.wpilib.math.numbers.N3
 import org.wpilib.math.system.DCMotor
 import org.wpilib.sysid.SysIdRoutineLog
-import org.wpilib.units.Units
-import org.wpilib.units.Units.Seconds
-import org.wpilib.units.Units.Volts
-import org.wpilib.units.measure.Voltage
+import org.wpilib.units.Units as WPILibUnits
+import org.wpilib.units.Units.Seconds as WPILibSeconds
+import org.wpilib.units.Units.Volts as WPILibVolts
+import org.wpilib.units.measure.Voltage as WPILibVoltage
 import org.wpilib.util.Alert
 
 class Drive(
@@ -109,12 +109,16 @@ class Drive(
     // Configure SysId
     sysId =
         SysIdRoutine(
-            SysIdRoutine.Config(Volts.of(1.0) / Seconds.of(1.0), Volts.of(7.0), Seconds.of(10.0)) {
-                state: SysIdRoutineLog.State ->
-              CustomLogger.recordOutput("Drive/SysIdState", state.toString())
-            },
+            SysIdRoutine.Config(
+                WPILibVolts.of(1.0) / WPILibSeconds.of(1.0),
+                WPILibVolts.of(7.0),
+                WPILibSeconds.of(10.0)) { state: SysIdRoutineLog.State ->
+                  CustomLogger.recordOutput("Drive/SysIdState", state.toString())
+                },
             SysIdRoutine.Mechanism(
-                { voltage: Voltage -> runCharacterization(voltage.`in`(Units.Volts)) }, null, this))
+                { voltage: WPILibVoltage -> runCharacterization(voltage.`in`(WPILibUnits.Volts)) },
+                null,
+                this))
   }
 
   override fun periodic() {

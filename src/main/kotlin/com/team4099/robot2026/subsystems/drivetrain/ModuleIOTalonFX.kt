@@ -45,10 +45,10 @@ import org.team4099.lib.units.perSecond
 import org.wpilib.math.filter.Debouncer
 import org.wpilib.math.geometry.Rotation2d
 import org.wpilib.math.util.Units
-import org.wpilib.units.measure.Angle
-import org.wpilib.units.measure.AngularVelocity
-import org.wpilib.units.measure.Current
-import org.wpilib.units.measure.Voltage
+import org.wpilib.units.measure.Angle as WPILibAngle
+import org.wpilib.units.measure.AngularVelocity as WPILibAngularVelocity
+import org.wpilib.units.measure.Current as WPILibCurrent
+import org.wpilib.units.measure.Voltage as WPILibVoltage
 
 abstract class ModuleIOTalonFX(
     val constants:
@@ -66,19 +66,19 @@ abstract class ModuleIOTalonFX(
   protected val velocityVoltageRequest = VelocityVoltage(0.0).withEnableFOC(true)
 
   // Inputs from drive motor
-  private val drivePosition: StatusSignal<Angle>
+  private val drivePosition: StatusSignal<WPILibAngle>
   private val drivePositionQueue: Queue<Double>
-  private val driveVelocity: StatusSignal<AngularVelocity>
-  private val driveAppliedVolts: StatusSignal<Voltage>
-  private val driveCurrent: StatusSignal<Current>
+  private val driveVelocity: StatusSignal<WPILibAngularVelocity>
+  private val driveAppliedVolts: StatusSignal<WPILibVoltage>
+  private val driveCurrent: StatusSignal<WPILibCurrent>
 
   // Inputs from turn motor
-  private val turnAbsolutePosition: StatusSignal<Angle>
-  private val turnPosition: StatusSignal<Angle>
+  private val turnAbsolutePosition: StatusSignal<WPILibAngle>
+  private val turnPosition: StatusSignal<WPILibAngle>
   private val turnPositionQueue: Queue<Double>
-  private val turnVelocity: StatusSignal<AngularVelocity>
-  private val turnAppliedVolts: StatusSignal<Voltage>
-  private val turnCurrent: StatusSignal<Current>
+  private val turnVelocity: StatusSignal<WPILibAngularVelocity>
+  private val turnAppliedVolts: StatusSignal<WPILibVoltage>
+  private val turnCurrent: StatusSignal<WPILibCurrent>
 
   // Connection debouncers
   private val driveConnectedDebounce: Debouncer = Debouncer(0.5)

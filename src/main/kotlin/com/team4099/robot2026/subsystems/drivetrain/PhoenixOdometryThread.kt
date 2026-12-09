@@ -25,7 +25,7 @@ import java.util.concurrent.locks.Lock
 import java.util.concurrent.locks.ReentrantLock
 import java.util.function.DoubleSupplier
 import org.wpilib.system.RobotController
-import org.wpilib.units.measure.Angle
+import org.wpilib.units.measure.Angle as WPILibAngle
 
 /**
  * Provides an interface for asynchronously reading high-frequency measurements to a set of queues.
@@ -55,7 +55,7 @@ class PhoenixOdometryThread private constructor() : Thread() {
   }
 
   /** Registers a Phoenix signal to be read from the thread. */
-  fun registerSignal(signal: StatusSignal<Angle?>?): Queue<Double> {
+  fun registerSignal(signal: StatusSignal<WPILibAngle?>?): Queue<Double> {
     val queue: Queue<Double> = ArrayBlockingQueue<Double>(20)
     signalsLock.lock()
     Drive.odometryLock.lock()

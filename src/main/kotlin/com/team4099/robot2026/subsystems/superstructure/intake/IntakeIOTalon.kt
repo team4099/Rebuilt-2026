@@ -1,7 +1,6 @@
 package com.team4099.robot2026.subsystems.superstructure.intake
 
 import com.ctre.phoenix6.BaseStatusSignal
-import com.ctre.phoenix6.CANBus
 import com.ctre.phoenix6.StatusSignal
 import com.ctre.phoenix6.configs.TalonFXConfiguration
 import com.ctre.phoenix6.controls.MotionMagicVoltage
@@ -11,6 +10,7 @@ import com.ctre.phoenix6.signals.GravityTypeValue
 import com.ctre.phoenix6.signals.InvertedValue
 import com.ctre.phoenix6.signals.NeutralModeValue
 import com.team4099.lib.math.clamp
+import com.team4099.robot2026.config.constants.CANBuses
 import com.team4099.robot2026.config.constants.Constants
 import com.team4099.robot2026.config.constants.IntakeConstants
 import org.team4099.lib.units.base.Current
@@ -42,26 +42,27 @@ import org.team4099.lib.units.inRotationsPerSecond
 import org.team4099.lib.units.inRotationsPerSecondPerSecond
 import org.team4099.lib.units.inRotationsPerSecondPerSecondPerSecond
 import org.team4099.lib.units.perSecond
-import org.wpilib.units.measure.Angle as WPIAngle
-import org.wpilib.units.measure.AngularAcceleration
-import org.wpilib.units.measure.AngularVelocity
-import org.wpilib.units.measure.Current as WPICurrent
-import org.wpilib.units.measure.Temperature
-import org.wpilib.units.measure.Voltage
+import org.wpilib.units.measure.Angle as WPILibAngle
+import org.wpilib.units.measure.AngularAcceleration as WPILibAngularAcceleration
+import org.wpilib.units.measure.AngularVelocity as WPILibAngularVelocity
+import org.wpilib.units.measure.Current as WPILibCurrent
+import org.wpilib.units.measure.Temperature as WPILibTemperature
+import org.wpilib.units.measure.Voltage as WPILibVoltage
 
 object IntakeIOTalon : IntakeIO {
-  private val intakeTalon: TalonFX = TalonFX(Constants.Intake.INTAKE_PIVOT_MOTOR_ID, CANBus())
+  private val intakeTalon: TalonFX =
+      TalonFX(Constants.Intake.INTAKE_PIVOT_MOTOR_ID, CANBuses.defaultBus)
   private val intakeConfiguration: TalonFXConfiguration = TalonFXConfiguration()
   private val voltageControl = VoltageOut(-1337.volts.inVolts).withEnableFOC(true)
   private val motionMagicVoltage = MotionMagicVoltage(-1337.degrees.inDegrees)
 
-  private var temperatureSignal: StatusSignal<Temperature>
-  private var voltageSignal: StatusSignal<Voltage>
-  private var velocitySignal: StatusSignal<AngularVelocity>
-  private var acelSignal: StatusSignal<AngularAcceleration>
-  private var statorCurrentSignal: StatusSignal<WPICurrent>
-  private var supplyCurrentSignal: StatusSignal<WPICurrent>
-  private var positionSignal: StatusSignal<WPIAngle>
+  private var temperatureSignal: StatusSignal<WPILibTemperature>
+  private var voltageSignal: StatusSignal<WPILibVoltage>
+  private var velocitySignal: StatusSignal<WPILibAngularVelocity>
+  private var acelSignal: StatusSignal<WPILibAngularAcceleration>
+  private var statorCurrentSignal: StatusSignal<WPILibCurrent>
+  private var supplyCurrentSignal: StatusSignal<WPILibCurrent>
+  private var positionSignal: StatusSignal<WPILibAngle>
 
   init {
     intakeTalon.clearStickyFaults()

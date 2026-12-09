@@ -17,8 +17,8 @@ import org.wpilib.command2.SubsystemBase
 import org.wpilib.command2.sysid.SysIdRoutine
 import org.wpilib.command2.sysid.SysIdRoutine.Mechanism
 import org.wpilib.sysid.SysIdRoutineLog
-import org.wpilib.units.Units.Volts
-import org.wpilib.units.measure.Voltage
+import org.wpilib.units.Units.Volts as WPILibVolts
+import org.wpilib.units.measure.Voltage as WPILibVoltage
 
 class Feeder(private val io: FeederIO) : ControlledByStateMachine() {
   val inputs = FeederIO.FeederIOInputs()
@@ -49,7 +49,7 @@ class Feeder(private val io: FeederIO) : ControlledByStateMachine() {
       SysIdRoutine(
           SysIdRoutine.Config(
               null, // Use default ramp rate (1 V/s)
-              Volts.of(4.0), // Reduce dynamic step voltage to 4 to prevent brownout
+              WPILibVolts.of(4.0), // Reduce dynamic step voltage to 4 to prevent brownout
               null, // Use default timeout (10 s)
               // Log state with Phoenix SignalLogger class
               Consumer { state: SysIdRoutineLog.State? ->
@@ -59,8 +59,8 @@ class Feeder(private val io: FeederIO) : ControlledByStateMachine() {
                 }
               }),
           Mechanism(
-              { volts: Voltage ->
-                currentRequest = Request.FeederRequest.OpenLoop(volts.`in`(Volts).volts)
+              { volts: WPILibVoltage ->
+                currentRequest = Request.FeederRequest.OpenLoop(volts.`in`(WPILibVolts).volts)
               },
               null,
               object : SubsystemBase("Feeder") {}))

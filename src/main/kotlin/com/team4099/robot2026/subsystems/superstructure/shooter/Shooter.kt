@@ -58,8 +58,8 @@ import org.wpilib.math.numbers.N2
 import org.wpilib.math.util.MathUtil
 import org.wpilib.math.util.Nat
 import org.wpilib.sysid.SysIdRoutineLog
-import org.wpilib.units.Units.Volts
-import org.wpilib.units.measure.Voltage
+import org.wpilib.units.Units.Volts as WPILibVolts
+import org.wpilib.units.measure.Voltage as WPILibVoltage
 
 class Shooter(private val io: ShooterIO) : ControlledByStateMachine() {
   val inputs = ShooterIO.ShooterInputs()
@@ -100,7 +100,7 @@ class Shooter(private val io: ShooterIO) : ControlledByStateMachine() {
       SysIdRoutine(
           SysIdRoutine.Config(
               null, // Use default ramp rate (1 V/s)
-              Volts.of(4.0), // Reduce dynamic step voltage to 4 to prevent brownout
+              WPILibVolts.of(4.0), // Reduce dynamic step voltage to 4 to prevent brownout
               null, // Use default timeout (10 s)
               // Log state with Phoenix SignalLogger class
               Consumer { state: SysIdRoutineLog.State? ->
@@ -110,8 +110,8 @@ class Shooter(private val io: ShooterIO) : ControlledByStateMachine() {
                 }
               }),
           Mechanism(
-              { volts: Voltage ->
-                currentRequest = Request.ShooterRequest.OpenLoop(volts.`in`(Volts).volts)
+              { volts: WPILibVoltage ->
+                currentRequest = Request.ShooterRequest.OpenLoop(volts.`in`(WPILibVolts).volts)
               },
               null,
               object : SubsystemBase("Shooter") {}))

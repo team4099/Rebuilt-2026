@@ -21,8 +21,8 @@ import com.team4099.robot2026.config.constants.DrivetrainConstants
 import java.util.Queue
 import org.team4099.lib.units.derived.degrees
 import org.team4099.lib.units.perSecond
-import org.wpilib.units.measure.Angle
-import org.wpilib.units.measure.AngularVelocity
+import org.wpilib.units.measure.Angle as WPILibAngle
+import org.wpilib.units.measure.AngularVelocity as WPILibAngularVelocity
 
 /** IO implementation for Pigeon 2. */
 object GyroIOPigeon2 : GyroIO {
@@ -31,18 +31,18 @@ object GyroIOPigeon2 : GyroIO {
           DrivetrainConstants.tunerConstants.CTREDrivetrainConstants.Pigeon2Id,
           DrivetrainConstants.tunerConstants.CTREDrivetrainConstants.Network)
 
-  private val roll: StatusSignal<Angle> = pigeon.roll
+  private val roll: StatusSignal<WPILibAngle> = pigeon.roll
   private val rollPositionQueue: Queue<Double>
   private val rollTimestampQueue: Queue<Double>
-  private val pitch: StatusSignal<Angle> = pigeon.pitch
+  private val pitch: StatusSignal<WPILibAngle> = pigeon.pitch
   private val pitchPositionQueue: Queue<Double>
   private val pitchTimestampQueue: Queue<Double>
-  private val yaw: StatusSignal<Angle> = pigeon.yaw
+  private val yaw: StatusSignal<WPILibAngle> = pigeon.yaw
   private val yawPositionQueue: Queue<Double>
   private val yawTimestampQueue: Queue<Double>
-  private val rollVelocity: StatusSignal<AngularVelocity> = pigeon.angularVelocityXWorld
-  private val pitchVelocity: StatusSignal<AngularVelocity> = pigeon.angularVelocityYWorld
-  private val yawVelocity: StatusSignal<AngularVelocity> = pigeon.angularVelocityZWorld
+  private val rollVelocity: StatusSignal<WPILibAngularVelocity> = pigeon.angularVelocityXWorld
+  private val pitchVelocity: StatusSignal<WPILibAngularVelocity> = pigeon.angularVelocityYWorld
+  private val yawVelocity: StatusSignal<WPILibAngularVelocity> = pigeon.angularVelocityZWorld
 
   init {
     pigeon.configurator.apply(

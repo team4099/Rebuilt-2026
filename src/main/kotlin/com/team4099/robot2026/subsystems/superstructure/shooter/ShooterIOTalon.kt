@@ -1,7 +1,6 @@
 package com.team4099.robot2026.subsystems.superstructure.shooter
 
 import com.ctre.phoenix6.BaseStatusSignal
-import com.ctre.phoenix6.CANBus
 import com.ctre.phoenix6.StatusSignal
 import com.ctre.phoenix6.configs.Slot0Configs
 import com.ctre.phoenix6.configs.Slot1Configs
@@ -14,6 +13,7 @@ import com.ctre.phoenix6.signals.InvertedValue
 import com.ctre.phoenix6.signals.MotorAlignmentValue
 import com.ctre.phoenix6.signals.NeutralModeValue
 import com.team4099.lib.math.clamp
+import com.team4099.robot2026.config.constants.CANBuses
 import com.team4099.robot2026.config.constants.Constants
 import com.team4099.robot2026.config.constants.ShooterConstants
 import com.team4099.robot2026.util.CustomLogger
@@ -41,15 +41,16 @@ import org.team4099.lib.units.derived.inVolts
 import org.team4099.lib.units.derived.rotations
 import org.team4099.lib.units.derived.volts
 import org.team4099.lib.units.perSecond
-import org.wpilib.units.measure.AngularAcceleration
+import org.wpilib.units.measure.AngularAcceleration as WPILibAngularAcceleration
 import org.wpilib.units.measure.AngularVelocity as WPILibAngularVelocity
-import org.wpilib.units.measure.Current
-import org.wpilib.units.measure.Temperature
-import org.wpilib.units.measure.Voltage
+import org.wpilib.units.measure.Current as WPILibCurrent
+import org.wpilib.units.measure.Temperature as WPILibTemperature
+import org.wpilib.units.measure.Voltage as WPILibVoltage
 
 object ShooterIOTalon : ShooterIO {
-  private val leaderTalon: TalonFX = TalonFX(Constants.Shooter.LEADER_MOTOR_ID, CANBus())
-  private val followerTalon: TalonFX = TalonFX(Constants.Shooter.FOLLOWER_MOTOR_ID, CANBus())
+  private val leaderTalon: TalonFX = TalonFX(Constants.Shooter.LEADER_MOTOR_ID, CANBuses.defaultBus)
+  private val followerTalon: TalonFX =
+      TalonFX(Constants.Shooter.FOLLOWER_MOTOR_ID, CANBuses.defaultBus)
   private val motionMagicControl: MotionMagicVelocityTorqueCurrentFOC =
       MotionMagicVelocityTorqueCurrentFOC(-1337.0)
   private val voltReq = VoltageOut(0.0).withEnableFOC(true)
@@ -63,20 +64,20 @@ object ShooterIOTalon : ShooterIO {
       ctreAngularMechanismSensor(
           followerTalon, ShooterConstants.GEAR_RATIO, ShooterConstants.VOLTAGE_COMPENSATION)
 
-  private var leaderStatorCurrentSignal: StatusSignal<Current>
-  private var leaderTorqueCurrentSignal: StatusSignal<Current>
-  private var leaderSupplyCurrentSignal: StatusSignal<Current>
-  private var leaderTempSignal: StatusSignal<Temperature>
-  private var leaderVoltageSignal: StatusSignal<Voltage>
-  private var leaderAccelSignal: StatusSignal<AngularAcceleration>
+  private var leaderStatorCurrentSignal: StatusSignal<WPILibCurrent>
+  private var leaderTorqueCurrentSignal: StatusSignal<WPILibCurrent>
+  private var leaderSupplyCurrentSignal: StatusSignal<WPILibCurrent>
+  private var leaderTempSignal: StatusSignal<WPILibTemperature>
+  private var leaderVoltageSignal: StatusSignal<WPILibVoltage>
+  private var leaderAccelSignal: StatusSignal<WPILibAngularAcceleration>
   private var leaderVelocitySignal: StatusSignal<WPILibAngularVelocity>
 
-  private var followerStatorCurrentSignal: StatusSignal<Current>
-  private var followerTorqueCurrentSignal: StatusSignal<Current>
-  private var followerSupplyCurrentSignal: StatusSignal<Current>
-  private var followerTempSignal: StatusSignal<Temperature>
-  private var followerVoltageSignal: StatusSignal<Voltage>
-  private var followerAccelSignal: StatusSignal<AngularAcceleration>
+  private var followerStatorCurrentSignal: StatusSignal<WPILibCurrent>
+  private var followerTorqueCurrentSignal: StatusSignal<WPILibCurrent>
+  private var followerSupplyCurrentSignal: StatusSignal<WPILibCurrent>
+  private var followerTempSignal: StatusSignal<WPILibTemperature>
+  private var followerVoltageSignal: StatusSignal<WPILibVoltage>
+  private var followerAccelSignal: StatusSignal<WPILibAngularAcceleration>
   private var followerVelocitySignal: StatusSignal<WPILibAngularVelocity>
 
   init {
