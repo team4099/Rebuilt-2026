@@ -9,7 +9,6 @@ import com.ctre.phoenix6.hardware.TalonFX
 import com.ctre.phoenix6.signals.InvertedValue
 import com.ctre.phoenix6.signals.MotorAlignmentValue
 import com.team4099.lib.math.clamp
-import com.team4099.robot2026.config.constants.CANBuses
 import com.team4099.robot2026.config.constants.Constants
 import com.team4099.robot2026.config.constants.RollersConstants
 import org.team4099.lib.units.base.Current
@@ -31,9 +30,9 @@ import org.wpilib.units.measure.Voltage as WPILibVoltage
 object IntakeRollersIOTalon : IntakeRollersIO {
 
   private val leaderTalon: TalonFX =
-      TalonFX(Constants.Intake.LEADER_ROLLERS_MOTOR_ID, CANBuses.defaultBus)
+      TalonFX(Constants.Intake.LEADER_ROLLERS_MOTOR_ID, Constants.CANBuses.SYSTEMCORE)
   private val followerTalon: TalonFX =
-      TalonFX(Constants.Intake.FOLLOWER_ROLLERS_MOTOR_ID, CANBuses.defaultBus)
+      TalonFX(Constants.Intake.FOLLOWER_ROLLERS_MOTOR_ID, Constants.CANBuses.SYSTEMCORE)
 
   private val rollerConfig: TalonFXConfiguration = TalonFXConfiguration()
 

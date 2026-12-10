@@ -8,7 +8,6 @@ import com.ctre.phoenix6.controls.VoltageOut
 import com.ctre.phoenix6.hardware.TalonFX
 import com.ctre.phoenix6.signals.InvertedValue
 import com.ctre.phoenix6.signals.NeutralModeValue
-import com.team4099.robot2026.config.constants.CANBuses
 import com.team4099.robot2026.config.constants.Constants
 import com.team4099.robot2026.config.constants.FeederConstants
 import org.team4099.lib.units.AngularVelocity
@@ -35,7 +34,8 @@ import org.wpilib.units.measure.Voltage as WPILibVoltage
 
 object FeederIOTalonFX : FeederIO {
 
-  private val feederTalon: TalonFX = TalonFX(Constants.Feeder.FEEDER_MOTOR_ID, CANBuses.defaultBus)
+  private val feederTalon: TalonFX =
+      TalonFX(Constants.Feeder.FEEDER_MOTOR_ID, Constants.CANBuses.SYSTEMCORE)
   private val feederConfiguration: TalonFXConfiguration = TalonFXConfiguration()
 
   private val feederSensor =

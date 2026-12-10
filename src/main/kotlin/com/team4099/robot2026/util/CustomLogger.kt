@@ -1,3 +1,5 @@
+@file:Suppress("NOTHING_TO_INLINE")
+
 package com.team4099.robot2026.util
 
 import com.team4099.robot2026.config.constants.Constants

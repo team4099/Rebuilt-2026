@@ -10,7 +10,6 @@ import com.ctre.phoenix6.signals.GravityTypeValue
 import com.ctre.phoenix6.signals.InvertedValue
 import com.ctre.phoenix6.signals.NeutralModeValue
 import com.team4099.lib.math.clamp
-import com.team4099.robot2026.config.constants.CANBuses
 import com.team4099.robot2026.config.constants.Constants
 import com.team4099.robot2026.config.constants.IntakeConstants
 import org.team4099.lib.units.base.Current
@@ -51,7 +50,7 @@ import org.wpilib.units.measure.Voltage as WPILibVoltage
 
 object IntakeIOTalon : IntakeIO {
   private val intakeTalon: TalonFX =
-      TalonFX(Constants.Intake.INTAKE_PIVOT_MOTOR_ID, CANBuses.defaultBus)
+      TalonFX(Constants.Intake.INTAKE_PIVOT_MOTOR_ID, Constants.CANBuses.SYSTEMCORE)
   private val intakeConfiguration: TalonFXConfiguration = TalonFXConfiguration()
   private val voltageControl = VoltageOut(-1337.volts.inVolts).withEnableFOC(true)
   private val motionMagicVoltage = MotionMagicVoltage(-1337.degrees.inDegrees)

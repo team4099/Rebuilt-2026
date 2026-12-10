@@ -8,7 +8,6 @@ import com.ctre.phoenix6.controls.VoltageOut
 import com.ctre.phoenix6.hardware.TalonFX
 import com.ctre.phoenix6.signals.InvertedValue
 import com.ctre.phoenix6.signals.NeutralModeValue
-import com.team4099.robot2026.config.constants.CANBuses
 import com.team4099.robot2026.config.constants.ClimbConstants
 import com.team4099.robot2026.config.constants.Constants
 import org.team4099.lib.units.base.Length
@@ -34,7 +33,8 @@ import org.wpilib.units.measure.Temperature as WPILibTemperature
 import org.wpilib.units.measure.Voltage as WPILibVoltage
 
 object ClimbIOTalon : ClimbIO {
-  private val talon: TalonFX = TalonFX(Constants.Climb.CLIMB_MOTOR_ID, CANBuses.defaultBus)
+  private val talon: TalonFX =
+      TalonFX(Constants.Climb.CLIMB_MOTOR_ID, Constants.CANBuses.SYSTEMCORE)
 
   private val configs: TalonFXConfiguration = TalonFXConfiguration()
   private val slot0Configs = configs.Slot0

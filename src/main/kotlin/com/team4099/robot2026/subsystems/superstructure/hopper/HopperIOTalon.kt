@@ -10,7 +10,6 @@ import com.ctre.phoenix6.hardware.TalonFX
 import com.ctre.phoenix6.signals.InvertedValue
 import com.ctre.phoenix6.signals.NeutralModeValue
 import com.team4099.lib.math.clamp
-import com.team4099.robot2026.config.constants.CANBuses
 import com.team4099.robot2026.config.constants.Constants
 import com.team4099.robot2026.config.constants.HopperConstants
 import org.team4099.lib.units.AngularVelocity
@@ -45,7 +44,8 @@ import org.wpilib.units.measure.Temperature as WPILibTemperature
 import org.wpilib.units.measure.Voltage as WPILibVoltage
 
 object HopperIOTalon : HopperIO {
-  private val hopperTalon: TalonFX = TalonFX(Constants.Hopper.HOPPER_MOTOR_ID, CANBuses.defaultBus)
+  private val hopperTalon: TalonFX =
+      TalonFX(Constants.Hopper.HOPPER_MOTOR_ID, Constants.CANBuses.SYSTEMCORE)
   private val configs: TalonFXConfiguration = TalonFXConfiguration()
   private val slot0Configs: Slot0Configs = configs.Slot0
   private val hopperSensor =

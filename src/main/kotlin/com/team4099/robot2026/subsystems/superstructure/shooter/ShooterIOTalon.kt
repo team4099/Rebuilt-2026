@@ -13,7 +13,6 @@ import com.ctre.phoenix6.signals.InvertedValue
 import com.ctre.phoenix6.signals.MotorAlignmentValue
 import com.ctre.phoenix6.signals.NeutralModeValue
 import com.team4099.lib.math.clamp
-import com.team4099.robot2026.config.constants.CANBuses
 import com.team4099.robot2026.config.constants.Constants
 import com.team4099.robot2026.config.constants.ShooterConstants
 import com.team4099.robot2026.util.CustomLogger
@@ -48,9 +47,10 @@ import org.wpilib.units.measure.Temperature as WPILibTemperature
 import org.wpilib.units.measure.Voltage as WPILibVoltage
 
 object ShooterIOTalon : ShooterIO {
-  private val leaderTalon: TalonFX = TalonFX(Constants.Shooter.LEADER_MOTOR_ID, CANBuses.defaultBus)
+  private val leaderTalon: TalonFX =
+      TalonFX(Constants.Shooter.LEADER_MOTOR_ID, Constants.CANBuses.SYSTEMCORE)
   private val followerTalon: TalonFX =
-      TalonFX(Constants.Shooter.FOLLOWER_MOTOR_ID, CANBuses.defaultBus)
+      TalonFX(Constants.Shooter.FOLLOWER_MOTOR_ID, Constants.CANBuses.SYSTEMCORE)
   private val motionMagicControl: MotionMagicVelocityTorqueCurrentFOC =
       MotionMagicVelocityTorqueCurrentFOC(-1337.0)
   private val voltReq = VoltageOut(0.0).withEnableFOC(true)

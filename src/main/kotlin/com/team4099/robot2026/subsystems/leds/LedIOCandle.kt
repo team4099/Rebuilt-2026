@@ -4,11 +4,11 @@ import com.ctre.phoenix6.configs.CANdleConfiguration
 import com.ctre.phoenix6.controls.EmptyAnimation
 import com.ctre.phoenix6.hardware.CANdle
 import com.ctre.phoenix6.signals.LossOfSignalBehaviorValue
-import com.team4099.robot2026.config.constants.CANBuses
+import com.team4099.robot2026.config.constants.Constants
 import com.team4099.robot2026.config.constants.LedConstants
 
 class LedIOCandle(val id: Int) : LedIO {
-  private val candle = CANdle(id, CANBuses.defaultBus)
+  private val candle = CANdle(id, Constants.CANBuses.SYSTEMCORE)
   private val configs = CANdleConfiguration()
 
   init {
