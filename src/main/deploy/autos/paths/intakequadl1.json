@@ -111,6 +111,7 @@
       "intermediate_handoff_radius_meters": 0.45
     }
   ],
+  "tank_drive_direction": "forward",
   "constraints": {
     "max_velocity_meters_per_sec": [
       {

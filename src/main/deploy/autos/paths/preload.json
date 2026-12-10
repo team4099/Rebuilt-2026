@@ -29,6 +29,7 @@
       "intermediate_handoff_radius_meters": 0.25
     }
   ],
+  "tank_drive_direction": "forward",
   "constraints": {
     "end_rotation_tolerance_deg": 25.0,
     "max_velocity_meters_per_sec": [

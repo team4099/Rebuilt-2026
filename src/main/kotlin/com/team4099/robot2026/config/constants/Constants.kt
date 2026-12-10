@@ -1,12 +1,12 @@
 package com.team4099.robot2026.config.constants
 
+import com.ctre.phoenix6.CANBus
 import com.team4099.robot2026.util.ArgParser.argToBool
 import com.team4099.robot2026.util.ArgParser.argToEnum
-import org.team4099.lib.units.base.grams
 import org.team4099.lib.units.base.meters
 import org.team4099.lib.units.base.pounds
 import org.team4099.lib.units.base.seconds
-import org.team4099.lib.units.derived.meterSquared
+import org.team4099.lib.units.derived.gramsMeterSquared
 import org.team4099.lib.units.kilo
 import org.team4099.lib.units.milli
 import org.team4099.lib.units.perSecond
@@ -21,7 +21,6 @@ object Constants {
     const val EPSILON = 1E-6
 
     val SLOW_STATUS_FRAME_TIME = 255.milli.seconds
-    const val CANIVORE_NAME = "FalconVore"
     val LOG_FOLDER = "/media/sda1/logs/"
 
     val LOOP_PERIOD_TIME = 20.milli.seconds
@@ -30,9 +29,14 @@ object Constants {
     const val DISABLE_COLLISIONS = false
 
     val ROBOT_WEIGHT = 125.pounds
-    val ROBOT_MOI = 6.3.kilo.grams.meterSquared
+    val ROBOT_MOI = 6.3.kilo.gramsMeterSquared
 
     val whoami = argToEnum<WHOAMI>(System.getProperty("robot"))
+  }
+
+  object CANBuses {
+    val SYSTEMCORE = CANBus()
+    val CANIVORE = CANBus("FalconVore")
   }
 
   object MOTOR_CONSTANTS {
