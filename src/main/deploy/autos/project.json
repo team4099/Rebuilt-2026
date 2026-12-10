@@ -73,6 +73,11 @@
       "path_id": "path-288d9a0f-37a1-4f3b-a413-fe40be3ec2bc",
       "display_name": "tuning",
       "file_name": "tuning.json"
+    },
+    {
+      "path_id": "path-224c32f6-b8c7-4a48-8006-214dc50820c6",
+      "display_name": "New Path",
+      "file_name": "New Path.json"
     }
   ],
   "path_groups": [],

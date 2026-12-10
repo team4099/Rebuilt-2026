@@ -182,7 +182,6 @@ object Robot : LoggedRobot() {
   }
 
   override fun disabledInit() {
-    RobotContainer.resetSimulationField()
     RobotContainer.intake.setBrakeMode(false)
   }
 

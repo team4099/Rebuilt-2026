@@ -86,8 +86,6 @@ class ModuleIOSim(
     // Run closed-loop control
     if (driveClosedLoop) {
       driveAppliedVolts = driveFFVolts + driveController.calculate(driveSim.angularVelocity)
-      println(driveFFVolts)
-      println(driveController.calculate(driveSim.angularVelocity))
     } else {
       driveController.reset()
     }
@@ -98,16 +96,8 @@ class ModuleIOSim(
     }
 
     // Update simulation state
-    driveSim.inputVoltage =
-        Math.clamp(
-            driveAppliedVolts,
-            -DrivetrainConstants.DRIVE_COMPENSATION_VOLTAGE.inVolts,
-            DrivetrainConstants.DRIVE_COMPENSATION_VOLTAGE.inVolts)
-    turnSim.inputVoltage =
-        Math.clamp(
-            turnAppliedVolts,
-            -DrivetrainConstants.STEERING_COMPENSATION_VOLTAGE.inVolts,
-            DrivetrainConstants.STEERING_COMPENSATION_VOLTAGE.inVolts)
+    driveSim.inputVoltage = driveAppliedVolts
+    turnSim.inputVoltage = turnAppliedVolts
     driveSim.update(Constants.Universal.LOOP_PERIOD_TIME.inSeconds)
     turnSim.update(Constants.Universal.LOOP_PERIOD_TIME.inSeconds)
 
@@ -135,12 +125,18 @@ class ModuleIOSim(
 
   override fun setDriveOpenLoop(output: Double) {
     driveClosedLoop = false
-    driveAppliedVolts = output
+    driveAppliedVolts = Math.clamp(
+      output,
+      -DrivetrainConstants.DRIVE_COMPENSATION_VOLTAGE.inVolts,
+      DrivetrainConstants.DRIVE_COMPENSATION_VOLTAGE.inVolts)
   }
 
   override fun setTurnOpenLoop(output: Double) {
     turnClosedLoop = false
-    turnAppliedVolts = output
+    turnAppliedVolts = Math.clamp(
+      output,
+      -DrivetrainConstants.STEERING_COMPENSATION_VOLTAGE.inVolts,
+      DrivetrainConstants.STEERING_COMPENSATION_VOLTAGE.inVolts)
   }
 
   override fun setDriveVelocity(velocityRadPerSec: Double) {

@@ -157,6 +157,9 @@ class AimOTFCommand(
           speedY = speedY / speedMagnitude.inMetersPerSecond * MAX_VELOCITY_RADIUS.inMetersPerSecond
         }
 
+        CustomLogger.recordOutput("AimOTFCommand/speedXMPS", speedX.inMetersPerSecond)
+        CustomLogger.recordOutput("AimOTFCommand/speedYMPS", speedY.inMetersPerSecond)
+
         drivetrain.runVelocities(
             ChassisVelocities.fromFieldRelativeSpeeds(
                 speedX, speedY, omega, drivetrain.pose.rotation))

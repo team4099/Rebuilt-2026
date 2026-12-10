@@ -394,9 +394,4 @@ object RobotContainer {
   }
 
   fun getAutonomousCommand() = autonomousSelector.getCommand(superstructure, intake)
-
-  fun resetSimulationField() {
-    if (RobotBase.isSimulation())
-        drivetrain.pose = org.team4099.lib.geometry.Pose2d(DrivetrainConstants.INITIAL_SIM_POSE)
-  }
 }
