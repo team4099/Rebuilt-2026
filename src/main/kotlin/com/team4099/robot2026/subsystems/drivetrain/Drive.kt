@@ -35,7 +35,9 @@ import org.team4099.lib.units.AngularVelocity
 import org.team4099.lib.units.base.inKilograms
 import org.team4099.lib.units.base.inMeters
 import org.team4099.lib.units.base.inMilliseconds
+import org.team4099.lib.units.base.inSeconds
 import org.team4099.lib.units.base.meters
+import org.team4099.lib.units.base.seconds
 import org.team4099.lib.units.derived.Angle
 import org.team4099.lib.units.derived.inKilogramsMeterSquared
 import org.team4099.lib.units.derived.inRotation2ds
@@ -96,6 +98,8 @@ class Drive(
 
   var targetVelocities = ChassisVelocities()
     private set
+
+  var lastPoseResetTimestamp = 0.seconds
 
   init {
     modules[0] = Module(moduleIOs[0], 0, DrivetrainConstants.tunerConstants.FrontLeft)
@@ -325,6 +329,7 @@ class Drive(
     /** Resets the current odometry pose. */
     set(pose) {
       poseEstimator.resetPosition(rawGyroRotation.inRotation2ds, modulePositions, pose.pose2d)
+      lastPoseResetTimestamp = Clock.timestamp
     }
 
   val rotation: Angle
@@ -337,7 +342,9 @@ class Drive(
       timestampSeconds: Double,
       visionMeasurementStdDevs: Matrix<N3?, N1?>?
   ) {
-    poseEstimator.addVisionMeasurement(visionRobotPose, timestampSeconds, visionMeasurementStdDevs)
+    if (timestampSeconds > lastPoseResetTimestamp.inSeconds)
+        poseEstimator.addVisionMeasurement(
+            visionRobotPose, timestampSeconds, visionMeasurementStdDevs)
   }
 
   val maxLinearSpeedMetersPerSec: Double

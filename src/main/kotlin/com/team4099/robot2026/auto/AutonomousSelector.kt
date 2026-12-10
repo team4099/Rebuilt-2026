@@ -11,6 +11,7 @@ import com.team4099.robot2026.auto.mode.IntakeQuadrantFollowFar
 import com.team4099.robot2026.auto.mode.IntakeQuadrantL1
 import com.team4099.robot2026.auto.mode.IntakeQuadrantSteal
 import com.team4099.robot2026.auto.mode.PreloadL1Auto
+import com.team4099.robot2026.auto.mode.TestAuto
 import com.team4099.robot2026.auto.mode.TuningAutoPos
 import com.team4099.robot2026.commands.characterization.DriveCharacterizationCommands
 import com.team4099.robot2026.commands.drivetrain.AimOTFCommand
@@ -59,6 +60,7 @@ class AutonomousSelector(val drivetrain: Drive) {
     autonomousModeChooser.add("WheelRadius DO NOT RUN AT COMPETITION", AutonomousMode.WHEEL_RADIUS)
     autonomousModeChooser.add(
         "Drive FF Characterization DO NOT RUN AT COMPETITION", AutonomousMode.DRIVE_FF)
+    autonomousModeChooser.add("pr testing auto", AutonomousMode.TEST)
     autonomousModeChooser.add("Auto Pose Tuner DO NOT RUN AT COMPETITION", AutonomousMode.AUTOPOS)
     autonomousModeChooser.add("Intake Quadrant L1", AutonomousMode.INTAKE_QUAD_L1)
     autonomousModeChooser.add("Intake Quadrant Steal", AutonomousMode.INTAKE_QUAD_STEAL)
@@ -136,6 +138,7 @@ class AutonomousSelector(val drivetrain: Drive) {
     val command =
         when (mode) {
           AutonomousMode.EXAMPLE_AUTO -> ExamplePathAuto(drivetrain, pathBuilder)
+          AutonomousMode.TEST -> TestAuto(pathBuilder)
           AutonomousMode.WHEEL_RADIUS ->
               DriveCharacterizationCommands.wheelRadiusCharacterization(drivetrain)
           AutonomousMode.DRIVE_FF ->
@@ -176,6 +179,7 @@ class AutonomousSelector(val drivetrain: Drive) {
 
 private enum class AutonomousMode {
   EXAMPLE_AUTO,
+  TEST,
   WHEEL_RADIUS,
   DRIVE_FF,
   AUTOPOS,

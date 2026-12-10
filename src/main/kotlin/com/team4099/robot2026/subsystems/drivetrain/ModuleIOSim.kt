@@ -125,18 +125,20 @@ class ModuleIOSim(
 
   override fun setDriveOpenLoop(output: Double) {
     driveClosedLoop = false
-    driveAppliedVolts = Math.clamp(
-      output,
-      -DrivetrainConstants.DRIVE_COMPENSATION_VOLTAGE.inVolts,
-      DrivetrainConstants.DRIVE_COMPENSATION_VOLTAGE.inVolts)
+    driveAppliedVolts =
+        Math.clamp(
+            output,
+            -DrivetrainConstants.DRIVE_COMPENSATION_VOLTAGE.inVolts,
+            DrivetrainConstants.DRIVE_COMPENSATION_VOLTAGE.inVolts)
   }
 
   override fun setTurnOpenLoop(output: Double) {
     turnClosedLoop = false
-    turnAppliedVolts = Math.clamp(
-      output,
-      -DrivetrainConstants.STEERING_COMPENSATION_VOLTAGE.inVolts,
-      DrivetrainConstants.STEERING_COMPENSATION_VOLTAGE.inVolts)
+    turnAppliedVolts =
+        Math.clamp(
+            output,
+            -DrivetrainConstants.STEERING_COMPENSATION_VOLTAGE.inVolts,
+            DrivetrainConstants.STEERING_COMPENSATION_VOLTAGE.inVolts)
   }
 
   override fun setDriveVelocity(velocityRadPerSec: Double) {

@@ -9,14 +9,11 @@ package com.team4099.robot2026.util
  * whose inputs are required to be the most recent for use in Superstructure. Some, like vision,
  * will remain in the old paradigm and be controlled by the `CommandScheduler`.
  *
- * @param name Name of the class. If not passed in, the simple name of the class is used.
  * @see [org.wpilib.command2.CommandScheduler]
  * @see [org.wpilib.command2.SubsystemBase]
  * @author Nathan Areguzz, Ryan Chunguzz
  */
-abstract class ControlledByStateMachine(name: String?) {
-  constructor() : this(null)
-
+abstract class ControlledByStateMachine {
   /**
    * The method to be run on every loop cycle, preceding the superstructure's state machine logic.
    */
