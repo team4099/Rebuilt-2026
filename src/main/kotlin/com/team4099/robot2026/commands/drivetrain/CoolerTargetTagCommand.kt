@@ -1,6 +1,7 @@
 package com.team4099.robot2026.commands.drivetrain
 
 import com.team4099.lib.hal.Clock
+import com.team4099.robot2026.RobotContainer
 import com.team4099.robot2026.config.constants.DrivetrainConstants
 import com.team4099.robot2026.subsystems.drivetrain.Drive
 import com.team4099.robot2026.subsystems.vision.Vision
@@ -118,8 +119,7 @@ class CoolerTargetTagCommand(
 
     thetaPID.enableContinuousInput(-PI.radians, PI.radians)
 
-    vision.isAligned = false
-    vision.isAutoAligning = true
+    RobotContainer.isAligning = true
     hasThetaAligned = false
     hasPointedAt = false
 
@@ -129,7 +129,7 @@ class CoolerTargetTagCommand(
   override fun execute() {
     CustomLogger.recordOutput("ActiveCommands/CoolerTargetTagCommand", true)
 
-    val lastUpdate = vision.lastTrigVisionUpdate
+    val lastUpdate = vision.lastVisionUpdate
     val odomTTag = lastUpdate.robotTTargetTag
 
     val exists = odomTTag.translation.norm != 0.meters
@@ -186,8 +186,7 @@ class CoolerTargetTagCommand(
   }
 
   override fun end(interrupted: Boolean) {
-    if (!interrupted) vision.isAligned = true
-    vision.isAutoAligning = false
+    RobotContainer.isAligning = false
 
     CustomLogger.recordOutput("CoolerTargetTagCommand/interrupted", interrupted)
 
