@@ -77,7 +77,7 @@ class TargetObjectCommand(
   override fun execute() {
     var robotTObject: Translation2d
     val lastUpdate =
-        vision.lastObjectUpdate.filter { it.targetClass == VisionConstants.OBJECT_CLASS.FUEL }
+        vision.lastFuelUpdate.filter { it.targetClass == VisionConstants.OBJECT_CLASS.FUEL }
     if (RobotBase.isSimulation()) {
       var fuelTranslations = lastUpdate.map { it.robotTObject }
       if (fuelTranslations.isEmpty()) return
@@ -102,7 +102,7 @@ class TargetObjectCommand(
     CustomLogger.recordOutput("TargetObjectCommand/odomTObjecty", robotTObject.y.inMeters)
 
     val setpointRotation: Value<Radian> =
-        robotTObject.translation2d.angle.orElse(Rotation2d.ZERO).radians.radians +
+        robotTObject.translation2d.angle.orElse(Rotation2d.ZERO)!!.radians.radians +
             drivetrain.pose.rotation
 
     CustomLogger.recordOutput("TargetObjectCommand/setPointRotation", setpointRotation.inDegrees)

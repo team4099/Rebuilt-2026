@@ -4,12 +4,9 @@ import com.team4099.lib.hal.Clock
 import com.team4099.lib.math.toPose3d
 import com.team4099.lib.vision.TimestampedObjectVisionUpdate
 import com.team4099.lib.vision.TimestampedTrigVisionUpdate
-import com.team4099.robot2026.config.constants.FieldConstants
 import com.team4099.robot2026.config.constants.VisionConstants
 import java.util.function.Supplier
-import kotlin.jvm.optionals.getOrElse
 import org.team4099.lib.geometry.Pose2d
-import org.team4099.lib.geometry.Pose3d
 import org.team4099.lib.geometry.Rotation3d
 import org.team4099.lib.geometry.Transform3d
 import org.team4099.lib.geometry.Translation3d
@@ -23,7 +20,6 @@ import org.team4099.lib.units.derived.sin
 import org.team4099.lib.units.inRadiansPerSecond
 import org.wpilib.command2.SubsystemBase
 import org.wpilib.math.geometry.Pose2d as WPIPose2d
-import org.wpilib.math.geometry.Pose3d as WPIPose3d
 import org.wpilib.math.linalg.Matrix
 import org.wpilib.math.numbers.N1
 import org.wpilib.math.numbers.N3
@@ -43,7 +39,7 @@ class Vision(
   var closestTag: VisionTarget? = null
   var lastVisionUpdate: TimestampedTrigVisionUpdate =
       TimestampedTrigVisionUpdate(0.seconds, 0, Transform3d())
-  var lastObjectUpdate: MutableList<TimestampedObjectVisionUpdate> = mutableListOf()
+  var lastFuelUpdate: MutableList<TimestampedObjectVisionUpdate> = mutableListOf()
 
   override fun periodic() {
     visionSystem.setRobotOrientation(
@@ -61,14 +57,7 @@ class Vision(
         targets
             .filter { it.isAprilTag }
             .filter { it.ambiguity > VisionConstants.AMBIGUITY_THESHOLD }
-            .sortedBy {
-              FieldConstants.fieldLayout
-                  .getTagPose(it.fiducialId)
-                  .getOrElse { WPIPose3d() }
-                  .translation
-                  .toTranslation2d()
-                  .getDistance(drivetrainPoseSupplier.get().translation.translation2d)
-            }
+            .sortedBy { it.cameraToTarget.get().translation.norm }
             .firstOrNull()
 
     if (closestTag != null) {
@@ -76,11 +65,7 @@ class Vision(
           TimestampedTrigVisionUpdate(
               Clock.timestamp,
               closestTag!!.fiducialId,
-              Transform3d(
-                  FieldConstants.fieldLayout
-                      .getTagPose(closestTag!!.fiducialId)
-                      .getOrElse { WPIPose3d() }
-                      .minus(Pose3d(drivetrainPoseSupplier.get()).pose3d)))
+              Transform3d(closestTag!!.cameraToTarget.get()))
     }
 
     visionSystem.cameras.forEach {
@@ -89,7 +74,7 @@ class Vision(
           .filter { target -> target.isDetectedObject }
           .filter { target -> target.classId == VisionConstants.OBJECT_CLASS.FUEL.id }
           .filter { target -> target.confidence() > VisionConstants.CONFIDENCE_THRESHOLD }
-          .map { target ->
+          .forEach { target ->
             val rotation =
                 Rotation3d(0.radians, -target.pitchDegrees.degrees, -target.yawDegrees.degrees)
             val cameraRotationToObject =
@@ -103,7 +88,7 @@ class Vision(
                 cameraRotationToObject.transformBy(
                     Transform3d(Translation3d(xDistance, 0.meters, 0.meters), Rotation3d()))
 
-            lastObjectUpdate.add(
+            lastFuelUpdate.add(
                 TimestampedObjectVisionUpdate(
                     Clock.timestamp, VisionConstants.OBJECT_CLASS.FUEL, robotTObject.translation))
           }

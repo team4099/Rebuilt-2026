@@ -42,16 +42,15 @@ object VisionConstants {
   val POSE_ACCEPTANCE_MAX_LINEAR_SPEED = 3.meters.perSecond
   val POSE_ACCEPTANCE_MAX_ANGULAR_SPEED = 225.degrees.perSecond
 
-  // todo @shaunak yo its done
-  // https://yall.yassrobotics.com/documentation/understanding/telemetry
   val photonConfig =
       VisionCameraConfig()
           .withPoseEstimationMode(PoseEstimationMode.HEADING_ASSISTED)
           .withPoseFilter(VisionPoseFilter().withMaxAmbiguity(AMBIGUITY_THESHOLD))
           .withField(FieldConstants.fieldLayout)
           .withTelemetry(VisionTelemetryConfig().withVerbosity(VERBOSITY_LEVEL))
+          .withSimulatedVideoStreams(STREAM_VISION_SIMULATIONS)
+          .withSimulatedWireframe(STREAM_VISION_SIMULATIONS)
 
-  // todo chandana https://yall.yassrobotics.com/documentation/tutorials/basic-setup
   val CAMERAS: Array<VisionCamera>
     get() =
         when (Constants.Universal.whoami) {
