@@ -3,7 +3,7 @@ package com.team4099.robot2026.subsystems.vision
 import com.team4099.lib.hal.Clock
 import com.team4099.lib.math.toPose3d
 import com.team4099.lib.vision.TimestampedObjectVisionUpdate
-import com.team4099.lib.vision.TimestampedTrigVisionUpdate
+import com.team4099.lib.vision.TimestampedTagVisionUpdate
 import com.team4099.robot2026.config.constants.VisionConstants
 import java.util.function.Supplier
 import org.team4099.lib.geometry.Pose2d
@@ -37,8 +37,8 @@ class Vision(
   val visionSystem: VisionSystem = VisionSystem(*cameras)
 
   var closestTag: VisionTarget? = null
-  var lastVisionUpdate: TimestampedTrigVisionUpdate =
-      TimestampedTrigVisionUpdate(0.seconds, 0, Transform3d())
+  var lastTagUpdate: TimestampedTagVisionUpdate =
+      TimestampedTagVisionUpdate(-1337.seconds, -1, Transform3d())
   var lastFuelUpdate: MutableList<TimestampedObjectVisionUpdate> = mutableListOf()
 
   override fun periodic() {
@@ -47,9 +47,10 @@ class Vision(
         RadiansPerSecond.of(drivetrainChassisSpeedsSupplier.get().omega.inRadiansPerSecond))
 
     visionSystem.update()
-    visionSystem.forEachEstimatedPose({ estimate ->
+
+    visionSystem.forEachEstimatedPose { estimate ->
       poseMeasurementConsumer(estimate.pose2d(), estimate.timestampSeconds(), estimate.stdDevs())
-    })
+    }
 
     val targets: List<VisionTarget> = visionSystem.cameras.map { it.targets }.flatten()
 
@@ -61,8 +62,8 @@ class Vision(
             .firstOrNull()
 
     if (closestTag != null) {
-      lastVisionUpdate =
-          TimestampedTrigVisionUpdate(
+      lastTagUpdate =
+          TimestampedTagVisionUpdate(
               Clock.timestamp,
               closestTag!!.fiducialId,
               Transform3d(closestTag!!.cameraToTarget.get()))

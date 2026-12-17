@@ -42,10 +42,18 @@ object VisionConstants {
   val POSE_ACCEPTANCE_MAX_LINEAR_SPEED = 3.meters.perSecond
   val POSE_ACCEPTANCE_MAX_ANGULAR_SPEED = 225.degrees.perSecond
 
+  // x, y, θ ([m], [m], [rad])
+  val singleTagStdDevs: Matrix<N3?, N1?> = VecBuilder.fill(0.05, 0.05, 9_999.0)
+  val multiTagStdDevs: Matrix<N3?, N1?> = VecBuilder.fill(0.01, 0.01, 0.1)
+  val stdevDistanceDivisor: Double = 30.0 // note(nathan): taken from documentation
+
   val photonConfig =
       VisionCameraConfig()
-          .withPoseEstimationMode(PoseEstimationMode.HEADING_ASSISTED)
-          .withPoseFilter(VisionPoseFilter().withMaxAmbiguity(AMBIGUITY_THESHOLD))
+          .withPoseEstimationMode(PoseEstimationMode.TAGS_ONLY)
+          .withPoseFilter(
+              VisionPoseFilter()
+                  .withMaxAmbiguity(AMBIGUITY_THESHOLD)
+                  .withStdDevs(singleTagStdDevs, multiTagStdDevs, stdevDistanceDivisor))
           .withField(FieldConstants.fieldLayout)
           .withTelemetry(VisionTelemetryConfig().withVerbosity(VERBOSITY_LEVEL))
           .withSimulatedVideoStreams(STREAM_VISION_SIMULATIONS)
@@ -110,10 +118,6 @@ object VisionConstants {
                                       Rotation3d(0.degrees, -45.degrees, -30.degrees))
                                   .transform3d)))
         }
-
-  // x, y, θ
-  val singleTagStdDevs: Matrix<N3?, N1?> = VecBuilder.fill(0.05, 0.05, 9_999.0)
-  val multiTagStdDevs: Matrix<N3?, N1?> = VecBuilder.fill(0.01, 0.01, 0.1)
 
   enum class OBJECT_CLASS(val id: Int) {
     FUEL(0)
