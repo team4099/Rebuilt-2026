@@ -45,8 +45,6 @@ import com.team4099.robot2026.subsystems.superstructure.shooter.ShooterIO
 import com.team4099.robot2026.subsystems.superstructure.shooter.ShooterIOSim
 import com.team4099.robot2026.subsystems.superstructure.shooter.ShooterIOTalon
 import com.team4099.robot2026.subsystems.vision.Vision
-import com.team4099.robot2026.subsystems.vision.camera.CameraIOPVSim
-import com.team4099.robot2026.subsystems.vision.camera.CameraIOPhotonvision
 import com.team4099.robot2026.util.driver.Jessika
 import org.team4099.lib.units.derived.degrees
 import org.team4099.lib.units.max
@@ -82,17 +80,10 @@ object RobotContainer {
       drivetrain = Drive(GyroIOPigeon2, ModuleIOTalonFXReal.generateModules())
       vision =
           Vision(
-              *VisionConstants.CAMERAS.map {
-                    CameraIOPhotonvision(
-                        it.value.first,
-                        it.key,
-                        it.value.second,
-                        drivetrain::addVisionMeasurement,
-                        { drivetrain.rotation },
-                        { drivetrain.chassisVelocities })
-                  }
-                  .toTypedArray(),
-              poseSupplier = { drivetrain.pose })
+              drivetrain::addVisionMeasurement,
+              { drivetrain.pose },
+              { drivetrain.chassisVelocities },
+              *VisionConstants.CAMERAS)
 
       when (Constants.Universal.whoami) {
         Constants.WHOAMI.COMPBOT,
@@ -131,17 +122,10 @@ object RobotContainer {
 
       vision =
           Vision(
-              *VisionConstants.CAMERAS.map {
-                    CameraIOPVSim(
-                        it.value.first,
-                        it.key,
-                        it.value.second,
-                        drivetrain::addVisionMeasurement,
-                        { drivetrain.rotation },
-                        { drivetrain.chassisVelocities })
-                  }
-                  .toTypedArray(),
-              poseSupplier = { drivetrain.pose })
+              drivetrain::addVisionMeasurement,
+              { drivetrain.pose },
+              { drivetrain.chassisVelocities },
+              *VisionConstants.CAMERAS)
 
       climb = Climb(ClimbIOSim)
       feeder = Feeder(FeederIOSim)
