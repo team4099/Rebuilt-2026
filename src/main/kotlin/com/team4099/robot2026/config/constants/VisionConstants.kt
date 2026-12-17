@@ -6,13 +6,14 @@ import org.team4099.lib.geometry.Transform3d
 import org.team4099.lib.geometry.Translation3d
 import org.team4099.lib.units.base.inches
 import org.team4099.lib.units.base.meters
-import org.team4099.lib.units.centi
 import org.team4099.lib.units.derived.degrees
+import org.team4099.lib.units.inDegreesPerSecond
 import org.team4099.lib.units.perSecond
 import org.wpilib.math.linalg.Matrix
 import org.wpilib.math.linalg.VecBuilder
 import org.wpilib.math.numbers.N1
 import org.wpilib.math.numbers.N3
+import org.wpilib.units.Units.DegreesPerSecond
 import yall.PoseEstimationMode
 import yall.VisionCamera
 import yall.VisionCameraConfig
@@ -36,10 +37,6 @@ object VisionConstants {
   val TAG_TRUST_THRESHOLD = 0.85
   val VERBOSITY_LEVEL = TelemetryVerbosity.MID
 
-  // Pose acceptance thresholds
-  val Z_MINIMUM = -10.centi.meters
-  val Z_MAXIMUM = 8.inches + 10.centi.meters
-  val POSE_ACCEPTANCE_MAX_LINEAR_SPEED = 3.meters.perSecond
   val POSE_ACCEPTANCE_MAX_ANGULAR_SPEED = 225.degrees.perSecond
 
   // x, y, θ ([m], [m], [rad])
@@ -53,7 +50,9 @@ object VisionConstants {
           .withPoseFilter(
               VisionPoseFilter()
                   .withMaxAmbiguity(AMBIGUITY_THESHOLD)
-                  .withStdDevs(singleTagStdDevs, multiTagStdDevs, stdevDistanceDivisor))
+                  .withStdDevs(singleTagStdDevs, multiTagStdDevs, stdevDistanceDivisor)
+                  .withMaxYawRate(
+                      DegreesPerSecond.of(POSE_ACCEPTANCE_MAX_ANGULAR_SPEED.inDegreesPerSecond)))
           .withField(FieldConstants.fieldLayout)
           .withTelemetry(VisionTelemetryConfig().withVerbosity(VERBOSITY_LEVEL))
           .withSimulatedVideoStreams(STREAM_VISION_SIMULATIONS)

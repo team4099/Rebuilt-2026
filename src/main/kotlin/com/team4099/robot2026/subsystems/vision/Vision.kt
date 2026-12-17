@@ -2,8 +2,8 @@ package com.team4099.robot2026.subsystems.vision
 
 import com.team4099.lib.hal.Clock
 import com.team4099.lib.math.toPose3d
-import com.team4099.lib.vision.TimestampedObjectVisionUpdate
-import com.team4099.lib.vision.TimestampedTagVisionUpdate
+import com.team4099.lib.vision.ObjectVisionUpdate
+import com.team4099.lib.vision.TagVisionUpdate
 import com.team4099.robot2026.config.constants.VisionConstants
 import java.util.function.Supplier
 import org.team4099.lib.geometry.Pose2d
@@ -37,9 +37,9 @@ class Vision(
   val visionSystem: VisionSystem = VisionSystem(*cameras)
 
   var closestTag: VisionTarget? = null
-  var lastTagUpdate: TimestampedTagVisionUpdate =
-      TimestampedTagVisionUpdate(-1337.seconds, -1, Transform3d())
-  var lastFuelUpdate: MutableList<TimestampedObjectVisionUpdate> = mutableListOf()
+  var lastTagUpdate: TagVisionUpdate = TagVisionUpdate(-1337.seconds, -1, Transform3d())
+
+  var lastFuelUpdate: MutableList<ObjectVisionUpdate> = mutableListOf()
 
   override fun periodic() {
     visionSystem.setRobotOrientation(
@@ -52,10 +52,11 @@ class Vision(
       poseMeasurementConsumer(estimate.pose2d(), estimate.timestampSeconds(), estimate.stdDevs())
     }
 
-    val targets: List<VisionTarget> = visionSystem.cameras.map { it.targets }.flatten()
-
     closestTag =
-        targets
+        visionSystem.cameras
+            .map { it.targets }
+            .flatten()
+            .asSequence()
             .filter { it.isAprilTag }
             .filter { it.ambiguity > VisionConstants.AMBIGUITY_THESHOLD }
             .sortedBy { it.cameraToTarget.get().translation.norm }
@@ -63,7 +64,7 @@ class Vision(
 
     if (closestTag != null) {
       lastTagUpdate =
-          TimestampedTagVisionUpdate(
+          TagVisionUpdate(
               Clock.timestamp,
               closestTag!!.fiducialId,
               Transform3d(closestTag!!.cameraToTarget.get()))
@@ -90,7 +91,7 @@ class Vision(
                     Transform3d(Translation3d(xDistance, 0.meters, 0.meters), Rotation3d()))
 
             lastFuelUpdate.add(
-                TimestampedObjectVisionUpdate(
+                ObjectVisionUpdate(
                     Clock.timestamp, VisionConstants.OBJECT_CLASS.FUEL, robotTObject.translation))
           }
     }
