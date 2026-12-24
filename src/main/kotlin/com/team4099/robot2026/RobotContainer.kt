@@ -84,6 +84,8 @@ object RobotContainer {
 
   val autonomousSelector: AutonomousSelector
 
+  val drivePathOTF: DrivePathOTF
+
   init {
     SimulatedArena.overrideInstance(Arena2026Rebuilt(false))
 
@@ -191,6 +193,7 @@ object RobotContainer {
     leds.manualScoringSupplier = { superstructure.overrideShooterVelocity }
 
     autonomousSelector = AutonomousSelector(drivetrain)
+    drivePathOTF = DrivePathOTF(drivetrain, { drivetrain.pose })
 
     ControlBoard.manualScore.onTrue(
         Commands.defer(
@@ -390,14 +393,14 @@ object RobotContainer {
 
     ControlBoard.leftTrenchOTF.whileTrue(
         ConditionalCommand(
-            DrivePathOTF.allianceZoneToNeutralInLeftTrench(drivetrain),
-            DrivePathOTF.neutralZoneToAllianceInLeftTrench(drivetrain)) {
+            drivePathOTF.allianceZoneToNeutralInLeftTrench(),
+            drivePathOTF.neutralZoneToAllianceInLeftTrench()) {
               FieldConstants.inTrenchAllianceZone(drivetrain.pose)
             })
     ControlBoard.rightTrenchOTF.whileTrue(
         ConditionalCommand(
-            DrivePathOTF.allianceZoneToNeutralInRightTrench(drivetrain),
-            DrivePathOTF.neutralZoneToAllianceInRightTrench(drivetrain)) {
+            drivePathOTF.allianceZoneToNeutralInRightTrench(),
+            drivePathOTF.neutralZoneToAllianceInRightTrench()) {
               FieldConstants.inTrenchAllianceZone(drivetrain.pose)
             })
 
