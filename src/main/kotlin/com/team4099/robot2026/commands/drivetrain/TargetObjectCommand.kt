@@ -76,9 +76,10 @@ class TargetObjectCommand(
 
   override fun execute() {
     var robotTObject: Translation2d
-    val lastUpdate = vision.lastObjectVisionUpdate[targetObjectClass.id]
+    val lastUpdate =
+        vision.lastFuelUpdate.filter { it.targetClass == VisionConstants.OBJECT_CLASS.FUEL }
     if (RobotBase.isSimulation()) {
-      var fuelTranslations = vision.objectsDetected[0]
+      var fuelTranslations = lastUpdate.map { it.robotTObject }
       if (fuelTranslations.isEmpty()) return
       val target =
           ClusterScore.calculateClusterScores(
@@ -86,7 +87,7 @@ class TargetObjectCommand(
       CustomLogger.recordOutput("TargetObjectCommand/Target", target)
       robotTObject = Transform2d(drivetrain.pose, Pose2d(target)).translation
     } else {
-      robotTObject = lastUpdate.robotTObject.toTranslation2d()
+      robotTObject = lastUpdate.minBy { it.robotTObject.norm }.robotTObject.toTranslation2d()
     }
 
     CustomLogger.recordOutput("ActiveCommands/TargetObjectCommand", true)
@@ -94,13 +95,14 @@ class TargetObjectCommand(
     val exists = (robotTObject != Translation2d())
 
     CustomLogger.recordOutput("TargetObjectCommand/odomTObjectExists", exists)
-    if (!exists || Clock.timestamp - lastUpdate.timestamp > .2.seconds) end(interrupted = true)
+    if (!exists || Clock.timestamp - lastUpdate.first().timestamp > .2.seconds)
+        end(interrupted = true)
 
     CustomLogger.recordOutput("TargetObjectCommand/odomTObjectx", robotTObject.x.inMeters)
     CustomLogger.recordOutput("TargetObjectCommand/odomTObjecty", robotTObject.y.inMeters)
 
     val setpointRotation: Value<Radian> =
-        robotTObject.translation2d.angle.orElse(Rotation2d.ZERO).radians.radians +
+        robotTObject.translation2d.angle.orElse(Rotation2d.ZERO)!!.radians.radians +
             drivetrain.pose.rotation
 
     CustomLogger.recordOutput("TargetObjectCommand/setPointRotation", setpointRotation.inDegrees)
