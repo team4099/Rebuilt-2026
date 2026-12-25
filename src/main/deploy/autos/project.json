@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "project_id": "workspace-041f7f56-3f61-44fe-856c-acb5aa8ac31b",
+  "display_name": "autos",
+  "editor_config": {
+    "gui": {
+      "robot": {
+        "length_meters": 0.8,
+        "width_meters": 0.8
+      },
+      "protrusions": {
+        "enabled": false,
+        "distance_meters": 0,
+        "side": "none",
+        "default_state": "",
+        "show_on_event_keys": [],
+        "hide_on_event_keys": []
+      }
+    },
+    "kinematic_constraints": {
+      "default_auto_velocity_velocity_safety_factor": 1,
+      "default_auto_velocity_acceleration_safety_factor": 1,
+      "default_auto_velocity_merge_tolerance_meters_per_sec": 0.3
+    }
+  },
+  "paths": [
+    {
+      "path_id": "path-13315b66-89b5-4620-a7ba-9fd7f2d9442c",
+      "display_name": "intakeeject",
+      "file_name": "intakeeject.json"
+    },
+    {
+      "path_id": "path-062a98bb-992a-447a-ac93-3906055249f5",
+      "display_name": "intakequadfollowclose",
+      "file_name": "intakequadfollowclose.json"
+    },
+    {
+      "path_id": "path-808590c9-ff3a-47a1-94f6-c5619c71d933",
+      "display_name": "intakequadfollowfar",
+      "file_name": "intakequadfollowfar.json"
+    },
+    {
+      "path_id": "path-3e0045fd-038d-4369-8781-13cbe7b78090",
+      "display_name": "intakequadl1",
+      "file_name": "intakequadl1.json"
+    },
+    {
+      "path_id": "path-7cb68a0c-e1ce-4abd-b031-5d63f52eb624",
+      "display_name": "intakequadrantsteal",
+      "file_name": "intakequadrantsteal.json"
+    },
+    {
+      "path_id": "path-c6959175-15ac-4dc2-aa68-3f3d359d7140",
+      "display_name": "intakeshoot",
+      "file_name": "intakeshoot.json"
+    },
+    {
+      "path_id": "path-d689a8ac-c852-45c5-b2e8-e4c99b3682b1",
+      "display_name": "preload",
+      "file_name": "preload.json"
+    },
+    {
+      "path_id": "path-3df01844-df5d-4a37-bdfd-34caecb9ff42",
+      "display_name": "preload2quadrant",
+      "file_name": "preload2quadrant.json"
+    },
+    {
+      "path_id": "path-a571b514-ad32-4457-83e0-b4c88571042d",
+      "display_name": "straightline",
+      "file_name": "straightline.json"
+    },
+    {
+      "path_id": "path-288d9a0f-37a1-4f3b-a413-fe40be3ec2bc",
+      "display_name": "tuning",
+      "file_name": "tuning.json"
+    }
+  ],
+  "path_groups": [],
+  "linked_targets": []
+}

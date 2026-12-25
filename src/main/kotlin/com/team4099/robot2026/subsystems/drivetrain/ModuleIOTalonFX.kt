@@ -30,13 +30,6 @@ import com.ctre.phoenix6.signals.SensorDirectionValue
 import com.ctre.phoenix6.swerve.SwerveModuleConstants
 import com.team4099.lib.phoenix6.PhoenixUtil.tryUntilOk
 import com.team4099.robot2026.config.constants.DrivetrainConstants
-import edu.wpi.first.math.filter.Debouncer
-import edu.wpi.first.math.geometry.Rotation2d
-import edu.wpi.first.math.util.Units
-import edu.wpi.first.units.measure.Angle
-import edu.wpi.first.units.measure.AngularVelocity
-import edu.wpi.first.units.measure.Current
-import edu.wpi.first.units.measure.Voltage
 import java.util.Queue
 import org.team4099.lib.units.Velocity
 import org.team4099.lib.units.base.Meter
@@ -49,6 +42,13 @@ import org.team4099.lib.units.derived.inVoltsPerMetersPerSecondPerSecond
 import org.team4099.lib.units.derived.rotations
 import org.team4099.lib.units.derived.volts
 import org.team4099.lib.units.perSecond
+import org.wpilib.math.filter.Debouncer
+import org.wpilib.math.geometry.Rotation2d
+import org.wpilib.math.util.Units
+import org.wpilib.units.measure.Angle as WPILibAngle
+import org.wpilib.units.measure.AngularVelocity as WPILibAngularVelocity
+import org.wpilib.units.measure.Current as WPILibCurrent
+import org.wpilib.units.measure.Voltage as WPILibVoltage
 
 abstract class ModuleIOTalonFX(
     val constants:
@@ -66,19 +66,19 @@ abstract class ModuleIOTalonFX(
   protected val velocityVoltageRequest = VelocityVoltage(0.0).withEnableFOC(true)
 
   // Inputs from drive motor
-  private val drivePosition: StatusSignal<Angle>
+  private val drivePosition: StatusSignal<WPILibAngle>
   private val drivePositionQueue: Queue<Double>
-  private val driveVelocity: StatusSignal<AngularVelocity>
-  private val driveAppliedVolts: StatusSignal<Voltage>
-  private val driveCurrent: StatusSignal<Current>
+  private val driveVelocity: StatusSignal<WPILibAngularVelocity>
+  private val driveAppliedVolts: StatusSignal<WPILibVoltage>
+  private val driveCurrent: StatusSignal<WPILibCurrent>
 
   // Inputs from turn motor
-  private val turnAbsolutePosition: StatusSignal<Angle>
-  private val turnPosition: StatusSignal<Angle>
+  private val turnAbsolutePosition: StatusSignal<WPILibAngle>
+  private val turnPosition: StatusSignal<WPILibAngle>
   private val turnPositionQueue: Queue<Double>
-  private val turnVelocity: StatusSignal<AngularVelocity>
-  private val turnAppliedVolts: StatusSignal<Voltage>
-  private val turnCurrent: StatusSignal<Current>
+  private val turnVelocity: StatusSignal<WPILibAngularVelocity>
+  private val turnAppliedVolts: StatusSignal<WPILibVoltage>
+  private val turnCurrent: StatusSignal<WPILibCurrent>
 
   // Connection debouncers
   private val driveConnectedDebounce: Debouncer = Debouncer(0.5)

@@ -1,34 +1,37 @@
 package com.team4099.robot2026.commands.drivetrain
 
+import bline.commands.FollowPathV2
+import bline.following.DriveType
+import bline.path.Path
 import com.team4099.robot2026.RobotContainer
 import com.team4099.robot2026.config.ControlBoard
 import com.team4099.robot2026.config.constants.Constants
 import com.team4099.robot2026.config.constants.DrivetrainConstants
 import com.team4099.robot2026.subsystems.drivetrain.Drive
 import com.team4099.robot2026.util.AllianceFlipUtil
-import edu.wpi.first.math.kinematics.ChassisSpeeds as WPILIBSpeeds
-import edu.wpi.first.wpilibj2.command.Command
-import edu.wpi.first.wpilibj2.command.Commands
-import frc.robot.lib.BLine.FollowPath
-import frc.robot.lib.BLine.Path
 import java.util.function.Supplier
 import kotlin.math.abs
 import org.team4099.lib.controller.PIDController
 import org.team4099.lib.geometry.Pose2d
-import org.team4099.lib.kinematics.ChassisSpeeds
+import org.team4099.lib.kinematics.ChassisVelocities
 import org.team4099.lib.smoothDeadband
+import org.wpilib.command2.Command
+import org.wpilib.command2.Commands
+import org.wpilib.math.kinematics.ChassisVelocities as WPILIBChassisVelocities
 
 class DrivePathOTF(private val drivetrain: Drive, private val poseSupplier: Supplier<Pose2d>) {
   private val DRIVE_ESCAPE_THRESHOLD = 0.4
   private val TURN_ESCAPE_THRESHOLD = 0.4
 
-  private val otfBuilder: FollowPath.Builder =
-      FollowPath.Builder(
+  private val otfBuilder: FollowPathV2.Builder =
+      FollowPathV2.Builder(
+              DriveType.SWERVE,
               drivetrain,
               { drivetrain.pose.pose2d },
-              { drivetrain.chassisSpeeds.chassisSpeedsWPILIB },
-              { speeds: WPILIBSpeeds ->
-                drivetrain.runSpeeds(ChassisSpeeds(speeds), flipIfRed = false)
+              { startingPose -> drivetrain.pose = Pose2d(startingPose) },
+              { drivetrain.chassisVelocities.chassisVelocitiesWPILIB },
+              { velocities: WPILIBChassisVelocities ->
+                drivetrain.runVelocities(ChassisVelocities(velocities), flipIfRed = false)
               },
               PIDController(
                       DrivetrainConstants.PID.AUTO_POS_KP,
@@ -45,8 +48,7 @@ class DrivePathOTF(private val drivetrain: Drive, private val poseSupplier: Supp
                       DrivetrainConstants.PID.AUTO_CROSSTRACK_KI,
                       DrivetrainConstants.PID.AUTO_CROSSTRACK_KD)
                   .wpiPidController)
-          .withShouldFlip { AllianceFlipUtil.shouldFlip() }
-          .withTRatioBasedTranslationHandoffs(true)
+          .withDefaultShouldFlip()
 
   fun follow(poses: List<Supplier<Pose2d>>, name: String): Command {
     return Commands.defer(

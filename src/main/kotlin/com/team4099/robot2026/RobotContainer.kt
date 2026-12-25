@@ -9,15 +9,14 @@ import com.team4099.robot2026.commands.drivetrain.ResetGyroYawCommand
 import com.team4099.robot2026.commands.drivetrain.TeleopDriveCommand
 import com.team4099.robot2026.config.ControlBoard
 import com.team4099.robot2026.config.constants.Constants
-import com.team4099.robot2026.config.constants.DrivetrainConstants
 import com.team4099.robot2026.config.constants.FieldConstants
 import com.team4099.robot2026.config.constants.IntakeConstants
 import com.team4099.robot2026.config.constants.VisionConstants
 import com.team4099.robot2026.subsystems.drivetrain.Drive
+import com.team4099.robot2026.subsystems.drivetrain.GyroIO
 import com.team4099.robot2026.subsystems.drivetrain.GyroIOPigeon2
-import com.team4099.robot2026.subsystems.drivetrain.GyroIOSim
+import com.team4099.robot2026.subsystems.drivetrain.ModuleIOSim
 import com.team4099.robot2026.subsystems.drivetrain.ModuleIOTalonFXReal
-import com.team4099.robot2026.subsystems.drivetrain.ModuleIOTalonFXSim
 import com.team4099.robot2026.subsystems.leds.LedIO
 import com.team4099.robot2026.subsystems.leds.LedIOCandle
 import com.team4099.robot2026.subsystems.leds.Leds
@@ -46,24 +45,17 @@ import com.team4099.robot2026.subsystems.superstructure.shooter.ShooterIO
 import com.team4099.robot2026.subsystems.superstructure.shooter.ShooterIOSim
 import com.team4099.robot2026.subsystems.superstructure.shooter.ShooterIOTalon
 import com.team4099.robot2026.subsystems.vision.Vision
-import com.team4099.robot2026.subsystems.vision.camera.CameraIOPVSim
-import com.team4099.robot2026.subsystems.vision.camera.CameraIOPhotonvision
 import com.team4099.robot2026.util.driver.Jessika
-import edu.wpi.first.wpilibj.RobotBase
-import edu.wpi.first.wpilibj2.command.Commands
-import edu.wpi.first.wpilibj2.command.ConditionalCommand
-import edu.wpi.first.wpilibj2.command.InstantCommand
-import edu.wpi.first.wpilibj2.command.RepeatCommand
-import edu.wpi.first.wpilibj2.command.SequentialCommandGroup
-import edu.wpi.first.wpilibj2.command.WaitCommand
-import org.ironmaple.simulation.SimulatedArena
-import org.ironmaple.simulation.drivesims.SwerveDriveSimulation
-import org.ironmaple.simulation.seasonspecific.rebuilt2026.Arena2026Rebuilt
-import org.littletonrobotics.junction.Logger
-import org.team4099.lib.smoothDeadband
 import org.team4099.lib.units.derived.degrees
 import org.team4099.lib.units.max
 import org.team4099.lib.units.min
+import org.wpilib.command2.Commands
+import org.wpilib.command2.ConditionalCommand
+import org.wpilib.command2.InstantCommand
+import org.wpilib.command2.RepeatCommand
+import org.wpilib.command2.SequentialCommandGroup
+import org.wpilib.command2.WaitCommand
+import org.wpilib.framework.RobotBase
 
 object RobotContainer {
   private val drivetrain: Drive
@@ -77,7 +69,6 @@ object RobotContainer {
   val superstructure: Superstructure
   val leds: Leds
 
-  var driveSimulation: SwerveDriveSimulation? = null
   var isAligning = false
 
   var intakeOverridingAngle = IntakeConstants.ANGLES.INTAKE_ANGLE
@@ -87,31 +78,14 @@ object RobotContainer {
   val drivePathOTF: DrivePathOTF
 
   init {
-    SimulatedArena.overrideInstance(Arena2026Rebuilt(false))
-
-    if (Constants.Universal.DISABLE_COLLISIONS)
-        SimulatedArena.overrideInstance(FieldConstants.EMPTY_MAPLESIM_FIELD)
-
     if (RobotBase.isReal()) {
-      drivetrain =
-          Drive(
-              GyroIOPigeon2,
-              ModuleIOTalonFXReal.generateModules(),
-              { edu.wpi.first.math.geometry.Pose2d.kZero },
-              { pose -> {} })
+      drivetrain = Drive(GyroIOPigeon2, ModuleIOTalonFXReal.generateModules())
       vision =
           Vision(
-              *VisionConstants.CAMERAS.map {
-                    CameraIOPhotonvision(
-                        it.value.first,
-                        it.key,
-                        it.value.second,
-                        drivetrain::addVisionMeasurement,
-                        { drivetrain.rotation },
-                        { drivetrain.chassisSpeeds })
-                  }
-                  .toTypedArray(),
-              poseSupplier = { drivetrain.pose })
+              drivetrain::addVisionMeasurement,
+              { drivetrain.pose },
+              { drivetrain.chassisVelocities },
+              *VisionConstants.CAMERAS)
 
       when (Constants.Universal.whoami) {
         Constants.WHOAMI.COMPBOT,
@@ -146,30 +120,14 @@ object RobotContainer {
         }
       }
     } else {
-      driveSimulation =
-          SwerveDriveSimulation(Drive.mapleSimConfig, DrivetrainConstants.INITIAL_SIM_POSE)
-      SimulatedArena.getInstance().addDriveTrainSimulation(driveSimulation)
-
-      drivetrain =
-          Drive(
-              GyroIOSim(driveSimulation!!.gyroSimulation),
-              ModuleIOTalonFXSim.generateModules(driveSimulation!!),
-              driveSimulation!!::getSimulatedDriveTrainPose,
-              driveSimulation!!::setSimulationWorldPose)
+      drivetrain = Drive(object : GyroIO {}, ModuleIOSim.generateModules())
 
       vision =
           Vision(
-              *VisionConstants.CAMERAS.map {
-                    CameraIOPVSim(
-                        it.value.first,
-                        it.key,
-                        it.value.second,
-                        drivetrain::addVisionMeasurement,
-                        { drivetrain.rotation },
-                        { drivetrain.chassisSpeeds })
-                  }
-                  .toTypedArray(),
-              poseSupplier = { drivetrain.pose })
+              drivetrain::addVisionMeasurement,
+              { drivetrain.pose },
+              { drivetrain.chassisVelocities },
+              *VisionConstants.CAMERAS)
 
       climb = Climb(ClimbIOSim)
       feeder = Feeder(FeederIOSim)
@@ -211,22 +169,20 @@ object RobotContainer {
     autonomousSelector.registerEventTriggers(superstructure)
   }
 
-  fun mapDefaultCommands() {
-    drivetrain.defaultCommand =
-        TeleopDriveCommand(
-            driver = Jessika(),
-            { ControlBoard.forward.smoothDeadband(Constants.Joysticks.THROTTLE_DEADBAND) },
-            { ControlBoard.strafe.smoothDeadband(Constants.Joysticks.THROTTLE_DEADBAND) },
-            { ControlBoard.turn.smoothDeadband(Constants.Joysticks.TURN_DEADBAND) },
-            { ControlBoard.slowMode },
-            drivetrain)
-  }
-
   fun setDriveBrakeMode(neutralModeValue: NeutralModeValue = NeutralModeValue.Brake) {
     drivetrain.moduleIOs.forEach { it.toggleBrakeMode(neutralModeValue) }
   }
 
-  fun mapTeleopControls() {
+  fun mapControls() {
+    drivetrain.defaultCommand =
+        TeleopDriveCommand(
+            driver = Jessika(),
+            { ControlBoard.forward },
+            { ControlBoard.strafe },
+            { ControlBoard.turn },
+            { ControlBoard.slowMode },
+            drivetrain)
+
     ControlBoard.resetGyro.whileTrue(ResetGyroYawCommand(drivetrain))
 
     ControlBoard.forceHome.onTrue(superstructure.requestForceHomeCommand())
@@ -344,9 +300,9 @@ object RobotContainer {
     //    ControlBoard.rotateTrench.whileTrue(
     //        TargetAngleCommand(
     //            Jessika(),
-    //            { ControlBoard.forward.smoothDeadband(Constants.Joysticks.THROTTLE_DEADBAND) },
-    //            { ControlBoard.strafe.smoothDeadband(Constants.Joysticks.THROTTLE_DEADBAND) },
-    //            { ControlBoard.turn.smoothDeadband(Constants.Joysticks.TURN_DEADBAND) },
+    //            { ControlBoard.forward },
+    //            { ControlBoard.strafe },
+    //            { ControlBoard.turn },
     //            { ControlBoard.slowMode },
     //            drivetrain,
     //            {
@@ -360,9 +316,9 @@ object RobotContainer {
     //    ControlBoard.rotateBump.whileTrue(
     //        TargetAngleCommand(
     //            Jessika(),
-    //            { ControlBoard.forward.smoothDeadband(Constants.Joysticks.THROTTLE_DEADBAND) },
-    //            { ControlBoard.strafe.smoothDeadband(Constants.Joysticks.THROTTLE_DEADBAND) },
-    //            { ControlBoard.turn.smoothDeadband(Constants.Joysticks.TURN_DEADBAND) },
+    //            { ControlBoard.forward },
+    //            { ControlBoard.strafe },
+    //            { ControlBoard.turn },
     //            { ControlBoard.slowMode },
     //            drivetrain,
     //            {
@@ -378,8 +334,8 @@ object RobotContainer {
         ConditionalCommand(
             AimOTFCommand(
                 drivetrain,
-                { ControlBoard.forward.smoothDeadband(Constants.Joysticks.THROTTLE_DEADBAND) },
-                { ControlBoard.strafe.smoothDeadband(Constants.Joysticks.THROTTLE_DEADBAND) },
+                { ControlBoard.forward },
+                { ControlBoard.strafe },
                 { ControlBoard.slowMode },
                 driver = Jessika(),
             ),
@@ -423,25 +379,5 @@ object RobotContainer {
     ControlBoard.eject.onTrue(superstructure.requestEjectCommand())
   }
 
-  fun mapTestControls() {}
-
-  fun mapTunableCommands() {}
-
   fun getAutonomousCommand() = autonomousSelector.getCommand(superstructure, intake)
-
-  fun resetSimulationField() {
-    if (!RobotBase.isSimulation()) return
-
-    driveSimulation!!.setSimulationWorldPose(DrivetrainConstants.INITIAL_SIM_POSE)
-    SimulatedArena.getInstance().resetFieldForAuto()
-  }
-
-  fun updateSimulation() {
-    if (!RobotBase.isSimulation()) return
-
-    SimulatedArena.getInstance().simulationPeriodic()
-    Logger.recordOutput("FieldSimulation/RobotPosition", driveSimulation!!.simulatedDriveTrainPose)
-    Logger.recordOutput(
-        "FieldSimulation/Fuel", *SimulatedArena.getInstance().getGamePiecesArrayByType("Fuel"))
-  }
 }

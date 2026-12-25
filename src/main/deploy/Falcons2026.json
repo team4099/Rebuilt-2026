@@ -124,7 +124,7 @@
             "height": 768.0,
             "type": "Field",
             "properties": {
-              "topic": "/SmartDashboard/Field",
+              "topic": "/Telemetry/Field",
               "period": 0.06,
               "field_game": "Rebuilt (No Fuel)",
               "robot_width": 0.85,
@@ -145,7 +145,7 @@
             "height": 384.0,
             "type": "Alerts",
             "properties": {
-              "topic": "/SmartDashboard/Alerts",
+              "topic": "/AdvantageKit/RealOutputs/Alerts",
               "period": 0.06
             }
           },
@@ -211,7 +211,7 @@
             "height": 512.0,
             "type": "Alerts",
             "properties": {
-              "topic": "/Shuffleboard/Pre-match/Alerts",
+              "topic": "/AdvantageKit/RealOutputs/Alerts",
               "period": 0.06
             }
           },
@@ -265,7 +265,7 @@
             "height": 128.0,
             "type": "Large Text Display",
             "properties": {
-              "topic": "/Shuffleboard/Pre-match/Alliance Selected",
+              "topic": "/AdvantageKit/RealOutputs/Pre-match/Alliance Selected",
               "period": 0.06,
               "data_type": "string"
             }
@@ -278,7 +278,7 @@
             "height": 128.0,
             "type": "ComboBox Chooser",
             "properties": {
-              "topic": "/SmartDashboard/AutonomousMode",
+              "topic": "/Pre-match/AutonomousMode",
               "period": 0.06,
               "sort_options": false
             }
@@ -291,7 +291,7 @@
             "height": 128.0,
             "type": "Text Display",
             "properties": {
-              "topic": "/Shuffleboard/Pre-match/Wait Time",
+              "topic": "/Pre-match/Wait Time",
               "period": 0.033,
               "data_type": "double",
               "show_submit_button": false
