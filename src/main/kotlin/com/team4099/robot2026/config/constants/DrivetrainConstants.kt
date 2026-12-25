@@ -122,7 +122,7 @@ object DrivetrainConstants {
         if (RobotBase.isReal()) {
           return 2.25.meters.perSecond / 1.0.meters
         } else {
-          return 6.7.meters.perSecond / 1.0.meters
+          return 2.25.meters.perSecond / 1.0.meters
         }
       }
 

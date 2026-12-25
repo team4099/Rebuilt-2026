@@ -3,7 +3,6 @@ package com.team4099.robot2026
 import bline.commands.FollowPathV2
 import com.ctre.phoenix6.SignalLogger
 import com.team4099.lib.hal.Clock
-import com.team4099.robot2026.commands.drivetrain.DrivePathOTF
 import com.team4099.robot2026.config.ControlBoard
 import com.team4099.robot2026.config.constants.Constants
 import com.team4099.robot2026.config.constants.FieldConstants
@@ -137,7 +136,6 @@ object Robot : LoggedRobot() {
     // init a buncha things
     FieldConstants.fieldLayout
     RobotContainer.mapControls()
-    CommandScheduler.getInstance().schedule(DrivePathOTF.warmupCommand())
 
     // Set the scheduler to log events for command initialize, interrupt, finish
     CommandScheduler.getInstance().onCommandInitialize { command: Command ->
